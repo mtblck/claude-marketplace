@@ -5,7 +5,7 @@
     "url": "https://github.com/mtblck"
   },
   "metadata": {
-    "description": "Matt's shared Claude Code skills: PR, security, accessibility, performance and Dependabot review, repo setup and maintenance, side-project workflow, plus curated development and design skills from upstream authors."
+    "description": "Matt's shared Claude Code skills: PR, security, accessibility, performance and Dependabot review, repo setup, READMEs and maintenance, side-project workflow, plus curated development and design skills from upstream authors."
   },
   "plugins": [
     {
@@ -30,6 +30,16 @@
       "name": "maintenance",
       "source": "./plugins/maintenance",
       "description": "release (changelog and release notes from merged PRs, tag and GitHub release), docs-check (README, docs, ADRs and privacy page against the code, on request or as a monthly drift issue), adr (decision records), health-check (weekly read-only summary of what needs attention across the repos) and test-gaps (riskiest untested code, then tests for it).",
+      "category": "productivity"
+    },
+    {
+      "name": "front-door",
+      "source": {
+        "source": "github",
+        "repo": "mtblck/front-door",
+        "sha": "7101cd18964ff6ed5262d72b7fc364cc7fe82c1b"
+      },
+      "description": "Write, rewrite or review a GitHub README as a professional, trustworthy landing page: guidelines from 49 widely used open-source projects, a fill-in template, and a zero-dependency checker, from its own repo (MIT, mtblck/front-door).",
       "category": "productivity"
     },
     {
