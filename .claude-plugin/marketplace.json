@@ -37,9 +37,9 @@
       "source": {
         "source": "github",
         "repo": "mtblck/front-door",
-        "sha": "a9a48ad5249d9956e4a6b67993e0a67e5243e06f"
+        "sha": "c3d227bd0d428c20bccd759f3ba3b852e9ce9cf5"
       },
-      "description": "Everything a visitor sees before cloning: readme writes, rewrites or reviews a README as a trustworthy landing page from guidelines drawn from 49 widely used projects, a template and a checker, and flags commits that leave the README out of date; media makes its hero image and a looping GIF per feature; repo-page reviews and fixes the About text, website, topics, social preview, releases, community files and registry page to match it; community-files writes or reviews CONTRIBUTING, SECURITY, the code of conduct, issue forms and the PR template. From its own repo (MIT, mtblck/front-door).",
+      "description": "Everything a visitor sees before cloning: readme writes, rewrites or reviews a README as a trustworthy landing page from guidelines drawn from 49 widely used projects, a template and a checker, grades an existing README against the code with fixes as a patch, and flags commits that leave the README out of date; media makes its hero image and a looping GIF per feature; repo-page reviews and fixes the About text, website, topics, social preview, releases, community files and registry page to match it; community-files writes or reviews CONTRIBUTING, SECURITY, the code of conduct, issue forms and the PR template. From its own repo (MIT, mtblck/front-door).",
       "category": "productivity"
     },
     {
