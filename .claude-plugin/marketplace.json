@@ -37,9 +37,9 @@
       "source": {
         "source": "github",
         "repo": "mtblck/front-door",
-        "sha": "7101cd18964ff6ed5262d72b7fc364cc7fe82c1b"
+        "sha": "0d49b8f1dbc7e11293d03dd35fb84927e1f7555a"
       },
-      "description": "Write, rewrite or review a GitHub README as a professional, trustworthy landing page: guidelines from 49 widely used open-source projects, a fill-in template, and a zero-dependency checker, from its own repo (MIT, mtblck/front-door).",
+      "description": "Everything a visitor sees before cloning: readme writes, rewrites or reviews a README as a trustworthy landing page from guidelines drawn from 49 widely used projects, a template and a checker; repo-page reviews and fixes the About text, website, topics, social preview, releases, community files and registry page to match it. From its own repo (MIT, mtblck/front-door).",
       "category": "productivity"
     },
     {
