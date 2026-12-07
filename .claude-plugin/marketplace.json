@@ -95,6 +95,16 @@
       "category": "design"
     },
     {
+      "name": "showpiece",
+      "source": {
+        "source": "github",
+        "repo": "mtblck/showpiece",
+        "sha": "197be692abeda59068f44ced449e90fac944d136"
+      },
+      "description": "Showpiece: design direction and craft for a website and its iOS and Android apps, judged the way award juries judge them. direct writes three scored concepts, the art direction in DESIGN.md and one tokens.json that generates CSS, SwiftUI, Compose and React Native themes; site builds the website for desktop and mobile web; jury scores any website blind from screenshots and measurements, with a jury estimate calibrated on recent Sites of the Day; media makes site loops, social cards and App Store and Play graphics; app (preview) builds the app's screens, from its own repo (MIT, mtblck/showpiece).",
+      "category": "design"
+    },
+    {
       "name": "web-design-guidelines",
       "source": "./plugins/web-design-guidelines",
       "description": "UI and accessibility review against Vercel's Web Interface Guidelines. Vendored (MIT).",
