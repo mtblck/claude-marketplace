@@ -99,7 +99,7 @@
       "source": {
         "source": "github",
         "repo": "mtblck/showpiece",
-        "sha": "d32432428074a44a4ab4088c9f2d23e984a09342"
+        "sha": "392fd660fb7da57652420ae41ce73f53682226a4"
       },
       "description": "Showpiece: design direction and craft for a website and its iOS and Android apps, judged the way award juries judge them. direct writes three scored concepts, the art direction in DESIGN.md and one tokens.json that generates CSS, SwiftUI, Compose and React Native themes; site builds the website for desktop and mobile web; jury scores any website blind from screenshots, motion strips and measurements, with a jury estimate calibrated on recent Sites of the Day and a measured phone visitor score; media makes site loops, social cards and App Store and Play graphics; app (preview) builds the app's screens, from its own repo (MIT, mtblck/showpiece).",
       "category": "design"
