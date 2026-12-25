@@ -115,7 +115,8 @@ stacks the repo doesn't use.
 - Third-party actions are from known owners; those running with secrets on public
   repos are pinned to a full commit SHA.
 - Claude workflows keep their guards: the author-association check on `@claude`, the
-  fork-PR skip, the default-branch `.claude/` swap, and narrow `--allowedTools`.
+  fork-PR skip (for `workflow_dispatch` runs too, which bypass an `if:` on the event), the
+  default-branch swap of `.claude/`, `.mcp.json` and `CLAUDE.md`, and narrow `--allowedTools`.
 
 ## Dependencies
 
