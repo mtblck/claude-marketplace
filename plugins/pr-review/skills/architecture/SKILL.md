@@ -29,7 +29,7 @@ Run `node ../audit/scripts/measure.mjs <repo>` (the path is relative to this ski
 directory). It gives the files over the size limits, the hotspots (big files that change
 often, ranked by lines × changes), the fastest growing files, and the totals now and 90
 days ago. It needs history: in a shallow clone, fetch it first, or say it's limited. Pass
-`--exempt <prefix>` for files the checklist exempts that it can't recognise.
+`--path <dir>` for one app, and `--exempt <path>` for files the checklist exempts that it can't recognise.
 
 Hotspots are the top priority. For the worst ones say how they grew ("from 900 to 3,300
 lines in eight weeks across 60 changes") and what makes them change so often. For a

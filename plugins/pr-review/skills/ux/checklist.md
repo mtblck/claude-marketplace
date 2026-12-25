@@ -26,7 +26,7 @@ doing the task, not as a reader of the code. If the `web-design-guidelines` or
 - Validation happens at a sensible time (on blur or submit, not on every keystroke
   before the user is done).
 
-- Try the failures on purpose: a bad file while other work is open, a lazy chunk or model
+- Try the failures on purpose (in a PR review, trace them in the code): a bad file while other work is open, a lazy chunk or model
   that doesn't load, the clipboard or storage refused, an export during a running job.
   Then carry on and reload: the app must recover, and the message must be on screen.
 

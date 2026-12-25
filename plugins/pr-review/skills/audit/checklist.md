@@ -31,8 +31,9 @@ If the `maintenance:docs-check` skill is available, follow its steps 1 to 3 with
 `.env.example` and CHANGELOG against the code: commands, paths, settings, behaviour,
 numbers and decisions.
 
-Grade: 🔴 a false privacy or security claim, or setup steps that fail; 🟡 a feature,
-command or decision described wrongly; 🔵 the rest. Dated records (launch plans, research,
+Grade: 🔴 a false claim that puts someone's data or security at risk, or setup steps that
+fail; 🟡 any other false privacy or security claim, or a feature, command or decision
+described wrongly; 🔵 the rest. Dated records (launch plans, research,
 changelogs) are history, not claims.
 
 ## Dependencies and dead code

@@ -66,9 +66,16 @@ for (const raw of readFileSync(lcovPath, 'utf8').split('\n')) {
 }
 
 // Code that should have coverage data. Without it, a changed file has no record because no test loads it.
+// Only this report's app (the folder that holds coverage/) and the languages it measures, so in a
+// multi-app repo one app's report doesn't list another's files.
+const appDir = repoPath(resolve(dirname(lcovPath), '..'))
+const language = (p) => p.match(/\.(rs|py)$/i)?.[1].toLowerCase() ?? 'js'
+const measured = new Set([...files.keys()].map(language))
 const isSource = (p) =>
+  (!appDir || p.startsWith(`${appDir}/`)) &&
+  measured.has(language(p)) &&
   /\.(tsx?|jsx?|mjs|cjs|mts|cts|vue|svelte|rs|py)$/i.test(p) &&
-  !/\.d\.ts$|[._-](test|spec|stories)\.[a-z]+$|\.config\.[a-z]+$/i.test(p) &&
+  !/\.d\.ts$|[._-](test|spec|stories|setup|config)\.[a-z]+$|(^|\/)(\.[^/]+|setupTests\.[a-z]+|test_[^/]*\.py|conftest\.py)$/i.test(p) &&
   !/(^|\/)(tests?|__tests__|__mocks__|e2e|fixtures?|scripts|\.github|dist|build|node_modules)\//i.test(p)
 
 const pct = (hit, found) => (found ? Math.round((hit / found) * 1000) / 10 : null)
@@ -116,7 +123,7 @@ if (isPr) {
     const added = new Map()
     let path
     for (const l of patch.split('\n')) {
-      if (l.startsWith('+++ ')) path = l === '+++ /dev/null' ? undefined : l.slice(6)
+      if (l.startsWith('+++ ')) path = l === '+++ /dev/null' ? undefined : l.slice(6).replace(/\t$/, '') // git ends names with spaces in a tab
       const m = path && l.match(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/)
       if (m) {
         const set = added.get(path) || new Set()
@@ -134,7 +141,7 @@ if (isPr) {
     for (const [p, set] of added) {
       const f = files.get(p)
       if (!f) {
-        if (isSource(p)) notMeasured.push({ path: p, changedLines: set.size })
+        if (set.size && isSource(p)) notMeasured.push({ path: p, changedLines: set.size })
         continue
       }
       const instrumented = [...set].filter((n) => f.lines.has(n)).sort((a, b) => a - b)

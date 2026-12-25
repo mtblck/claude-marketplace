@@ -47,7 +47,8 @@ Run `node scripts/measure.mjs <repo>` (add `--json` for the saved audit). It lis
 files over the size limits, the **hotspots** (big files that change often, ranked by
 lines × changes), the files growing fastest, and the totals now and 90 days ago. It needs
 history: in a shallow clone, fetch it first. It skips tests, generated and vendored code;
-pass `--exempt <prefix>` for anything else the architecture checklist exempts, such as an
+for one app of a monorepo pass `--path <dir>`, and
+pass `--exempt <path>` for anything else the architecture checklist exempts, such as an
 end-to-end script.
 
 Hotspots come first in the architecture area: a big file nobody touches can wait, one that
@@ -68,13 +69,13 @@ findings to the area reviewers: they judge fresh, and the comparison comes in st
 
 Start one subagent per area at once with the Agent tool (split an area over about 20,000
 lines by directory). Each gets the project summary, the measurements and build results,
-and either its skill (`../<area>/SKILL.md` and `checklist.md`, from the first review step)
+and either its skill (`../<area>/SKILL.md` and `checklist.md`, starting with its map or measurement step)
 or its section of `checklist.md` next to this file for tests, docs, and dependencies.
 It covers the whole area itself: where an area skill says to start subagents, it does
 that work in turn. It skips steps that need
 a running app when it can't run here, and says so. It returns findings with a severity,
 `file:line`, the evidence and the fix, plus what it checked and found fine and what it
-didn't get to.
+didn't get to. Tell the security reviewer to skip `npm audit`: the dependencies area does it.
 
 Then verify: fresh subagents, each given the findings of one to three areas, confirm or
 reject every 🔴 and the 🟡s that would make the fix-first list, by reading the code or

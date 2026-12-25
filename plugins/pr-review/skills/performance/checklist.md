@@ -21,7 +21,8 @@ lazy chunk (Vite: what `index.html` references; Next: the root main files).
 | TBT | +200 ms | crosses 600 ms |
 
 Those catch one PR's jump. Slow growth needs a ceiling: initial JS over 200 KB is 🟡 and
-over 400 KB is 🔴, in an audit always and in a PR when the PR adds to it.
+over 400 KB is 🔴 in an audit. In a PR it counts only when the PR crosses the line, or adds
+5 KB or more above it; smaller growth gets a line in the summary.
 
 A repo's `REVIEW.md` can set its own budgets or exempt a route; those win.
 
@@ -92,7 +93,7 @@ Improvements are worth one line of credit in the summary.
 
 ### Interaction (editors, canvases, drag and drop)
 - Script time per pointer move, wheel or slider step, measured with the CPU slowed 4×:
-  over 50 ms feels slow. Look for state kept high in the tree that re-renders everything
+  over 50 ms feels slow. (In a PR review, trace the code instead of measuring.) Look for state kept high in the tree that re-renders everything
   on each move, and strings or lists rebuilt each time.
 - Long tasks on the main thread during exports, imports and parsing: move them to a
   worker.

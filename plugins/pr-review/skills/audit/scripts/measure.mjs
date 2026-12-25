@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Sizes, growth and hotspots of a git repo, for the audit and architecture skills.
-// Usage: node measure.mjs [repo] [--days 90] [--path <prefix>] [--exempt <prefix>]... [--json]
+// Usage: node measure.mjs [repo] [--days 90] [--path <dir>] [--exempt <dir or file>]... [--json]
 // Read-only: runs `git` and prints. Needs the history of the period (not a shallow clone).
 import { execFileSync } from 'node:child_process';
 
-const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
-const LIMITS = { look: 200, fix: 300, block: 400 };
+const LIMITS = { look: 200, fix: 300, block: 400, entry: 200 };
+const ENTRY = /(^|\/)(App|main|layout|page)\.(tsx|jsx)$/;
 const SOURCE = /\.(tsx?|jsx?|mjs|cjs|mts|cts|vue|svelte|astro|gd|cs|rs|py|go|rb|swift|kt|java|css|scss|sh|sql)$/i;
 const EXEMPT = [
   /(^|\/)(node_modules|vendor|vendored|dist|build|target|addons|fixtures?|__fixtures__|__snapshots__|generated|migrations)\//i,
@@ -20,14 +20,19 @@ let repo = '.';
 while (args.length) {
   const a = args.shift();
   if (a === '--days') opt.days = Number(args.shift());
-  else if (a === '--path') opt.path = args.shift().replace(/^\.\//, '');
-  else if (a === '--exempt') opt.exempt.push(args.shift());
+  else if (a === '--path') opt.path = folder(a, args.shift());
+  else if (a === '--exempt') opt.exempt.push(folder(a, args.shift()));
   else if (a === '--json') opt.json = true;
   else if (a.startsWith('-')) fail(`unknown option ${a}`);
   else repo = a;
 }
 if (!(opt.days > 0)) fail('--days needs a number above 0');
 
+function folder(option, value) {
+  if (!value) fail(`${option} needs a path`);
+  const path = value.replace(/^\.\//, '').replace(/\/+$/, '');
+  return path === '.' ? '' : path;
+}
 function fail(message) {
   console.error(`measure.mjs: ${message}`);
   process.exit(1);
@@ -39,18 +44,20 @@ function git(...cmd) {
     stdio: ['ignore', 'pipe', 'pipe'],
   });
 }
+const under = (path, dir) => !dir || path === dir || path.startsWith(`${dir}/`);
 const counted = (path) =>
   SOURCE.test(path) &&
-  path.startsWith(opt.path) &&
+  under(path, opt.path) &&
   !EXEMPT.some((r) => r.test(path)) &&
-  !opt.exempt.some((prefix) => path.startsWith(prefix));
+  !opt.exempt.some((dir) => dir && under(path, dir));
 
-/** Lines per counted file at a revision. */
-function sizes(rev) {
+/** Lines per counted file at a revision, under the name `rename` gives it. */
+function sizes(rev, rename = (path) => path) {
   const out = new Map();
   // --no-renames and -z: one record per file, paths unescaped.
-  for (const record of git('diff', '--numstat', '--no-renames', '-z', EMPTY_TREE, rev).split('\0')) {
-    const [lines, , path] = record.split('\t');
+  for (const record of git('diff', '--numstat', '--no-renames', '-z', emptyTree, rev).split('\0')) {
+    const [lines, , ...name] = record.split('\t');
+    const path = rename(name.join('\t'));
     if (path && lines !== '-' && counted(path)) out.set(path, Number(lines));
   }
   return out;
@@ -78,7 +85,9 @@ function churn(since) {
 }
 
 let head;
+let emptyTree;
 try {
+  emptyTree = git('hash-object', '-t', 'tree', '--stdin').trim();
   head = git('rev-parse', 'HEAD').trim();
 } catch {
   fail(`${repo} is not a git repository with a commit`);
@@ -95,8 +104,7 @@ function halfway() {
 const start = then || halfway();
 
 const { changes, nameNow } = churn(since);
-const before = new Map();
-for (const [path, lines] of sizes(start)) before.set(nameNow.get(path) ?? path, lines);
+const before = sizes(start, (path) => nameNow.get(path) ?? path);
 const current = sizes('HEAD');
 
 const files = [...current].map(([path, lines]) => ({
@@ -122,7 +130,7 @@ const report = {
   shallow,
   now: summary(current),
   then: summary(before),
-  overLimit: files.filter((f) => f.lines > LIMITS.fix).sort((a, b) => b.lines - a.lines),
+  overLimit: files.filter((f) => f.lines > (ENTRY.test(f.path) ? LIMITS.entry : LIMITS.fix)).sort((a, b) => b.lines - a.lines),
   hotspots: files.filter((f) => f.lines > LIMITS.look && f.changes > 1).sort((a, b) => b.hot - a.hot).slice(0, 15),
   growing: files.filter((f) => f.before && f.lines - f.before >= 100).sort((a, b) => b.lines - b.before - (a.lines - a.before)).slice(0, 10),
 };
@@ -156,7 +164,7 @@ ${table(report.hotspots)}
 
 ${table(report.growing)}
 
-## Over ${LIMITS.fix} lines
+## Over ${LIMITS.fix} lines (${LIMITS.entry} for an app's entry file)
 
 ${table(report.overLimit)}`);
 }
