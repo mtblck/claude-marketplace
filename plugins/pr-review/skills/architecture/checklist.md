@@ -5,7 +5,7 @@ quality and architecture angle (one PR), so a PR and an audit are judged by the 
 rules. The general rules below apply to every project. The project-type rules are in
 `profiles/`, next to this file: work out the type first, then read the profile.
 
-A repo's `REVIEW.md` can raise or lower a limit, name a file that is allowed to be
+A limit in the repo's `CLAUDE.md` wins over the one here. Its `REVIEW.md` can also raise or lower a limit, name a file that is allowed to be
 big for a stated reason, or record a plan to split one. Those win over this file,
 but only when they give the reason; "App.tsx is fine" with no reason does not. A split
 plan with an open issue turns a 🔴 for growing that file into a 🟡, so work can go on
@@ -44,9 +44,8 @@ the line numbers when you read the file.
 
 | Unit | Look closer | 🟡 when the change makes it bigger | 🔴 when the change makes it bigger |
 | --- | --- | --- | --- |
-| Source file | 300 lines | over 500 | over 1,000 |
-| App entry point (`App.tsx`, `main.tsx`, `layout.tsx`, `page.tsx`) | 150 lines | over 200 | over 500 |
-| UI component file (`.tsx`, `.jsx`, `.vue`, `.svelte`, a Godot scene script) | 250 lines | over 400 | over 800 |
+| Source file of any kind, UI components and Godot scripts included | 200 lines | over 300 | over 400 |
+| App entry point (`App.tsx`, `main.tsx`, `layout.tsx`, `page.tsx`) | 100 lines | over 200 | over 400 |
 | Function, method or component body | 50 lines | over 80 | over 150 |
 | Parameters of one function | 4 | over 5 (use an options object or a type) | |
 | Nesting depth inside one function | 3 | over 4 | |

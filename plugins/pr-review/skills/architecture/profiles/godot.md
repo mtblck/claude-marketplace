@@ -1,8 +1,7 @@
 # Profile: Godot game
 
 Godot 4 with GDScript (C# where the repo uses it). Read with the general rules in
-`../checklist.md`; for size, a script attached to a scene counts as a UI component
-file.
+`../checklist.md`.
 
 ## Scenes and nodes
 

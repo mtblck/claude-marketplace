@@ -13,7 +13,7 @@ followed the same way every time, and it is safe to run unattended.
 - **SKILL.md is the procedure, not the encyclopedia.** Numbered steps an agent can
   follow, each with a clear output. Long reference material (checklists, style
   guides, examples, API notes) goes in files beside it that the steps tell the
-  agent to read when needed. A SKILL.md over 300 lines is 🟡, over 500 🔴, when the
+  agent to read when needed. A SKILL.md over 300 lines is 🟡, over 400 🔴, when the
   change grows it (with the general rules' allowance for tiny changes).
 - **Rules are concrete and testable.** "Keep files small" is not a rule; "a
   component over 400 lines is a finding" is. Thresholds, examples of a good and a

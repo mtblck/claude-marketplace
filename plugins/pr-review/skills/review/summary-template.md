@@ -15,7 +15,7 @@ The shape of the summary comment from step 7 of the `review` skill.
 REVIEW.md files>. **Skipped:** <each area that didn't run, with the reason in a few words>.
 <**Not read:** any changed file or range no reviewer read, and why. Leave out when none.>
 <**Structure:** each touched file over a size limit, base → head lines, e.g.
-"`App.tsx` 3,291 → 3,335 (limit 500)", and any file the PR brought down. Leave out when none.>
+"`App.tsx` 3,291 → 3,335 (limit 400)", and any file the PR brought down. Leave out when none.>
 <**Coverage** (with a report): changed lines <pct>% (<hit>/<found>), whole repo <pct>%.
 Or why the report was skipped. Leave the line out when there was no report.>
 <**Performance:** when measured, one line of base → head numbers: initial JS gzipped

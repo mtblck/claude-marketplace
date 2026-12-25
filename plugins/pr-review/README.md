@@ -35,9 +35,8 @@ what to split out. The main limits (all in
 
 | | 🟡 over | 🔴 over |
 | --- | --- | --- |
-| Source file | 500 lines | 1,000 |
-| UI component file | 400 | 800 |
-| App entry point (`App.tsx`, `page.tsx`) | 200 | 500 |
+| Any source file | 300 lines | 400 |
+| App entry point (`App.tsx`, `page.tsx`) | 200 | 400 |
 | Function or component body | 80 | 150 |
 
 Growth under 10 lines is 🟡 at most. Tests, generated code and data are exempt.

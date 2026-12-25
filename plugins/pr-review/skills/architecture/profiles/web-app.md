@@ -8,7 +8,8 @@ rules in `../checklist.md`.
 - **Thin entry points.** `App.tsx`, `main.tsx`, `layout.tsx` and each route's
   `page.tsx` compose providers, routes and feature components. They do not hold
   feature state, effects, handlers or business logic. An `App.tsx` over 200 lines
-  is a finding on any PR that grows it (🟡; 🔴 over 500, with the general rules' allowance for tiny changes).
+  is a finding on any PR that grows it (🟡; 🔴 over 400, with the general rules'
+  allowance for tiny changes).
 - **Feature folders.** Code is grouped by feature (`src/features/export/`,
   `src/features/editor/`), each with its components, hooks, state and logic, plus
   shared `components/` (presentational), `lib/` or `domain/` (pure logic) and a
