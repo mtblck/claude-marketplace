@@ -81,8 +81,8 @@ more than 2 days. `requested_reviewers` that never answered count as awaiting re
 - Present but missing a guard the templates carry. These are the load-bearing lines;
   other edits are the repo's own business:
   - `claude-review.yml`: fork skip (`head.repo.full_name == github.repository`), the
-    `HAS_TOKEN` skip, the default-branch `.claude/` swap, `plugin_marketplaces`
-    pointing at `https://github.com/mtblck/claude-marketplace.git`.
+    `HAS_TOKEN` skip, the default-branch `.claude/` and `.mcp.json` swap, the fork check on
+    manual runs, `plugin_marketplaces` pointing at `https://github.com/mtblck/claude-marketplace.git`.
   - `claude.yml`: the `author_association` guard (`OWNER`/`MEMBER`/`COLLABORATOR`);
     public repos also guard the issue/PR author.
   - `claude-dependabot.yml`: the `dependabot[bot]`-only guard (PR author and actor).

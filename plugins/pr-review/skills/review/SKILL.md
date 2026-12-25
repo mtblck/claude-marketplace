@@ -59,7 +59,9 @@ If the PR is closed or merged, stop and say so. Make sure `head.sha` and
   `CLAUDE.md`, and the ADRs in `docs/adr/` (`git show origin/<base>:docs/adr/` lists
   them; read the ones whose status is Accepted and whose subject the PR touches).
 - The code: for each changed file, read the whole file at `head.sha` (the working tree
-  when it is checked out, else `git show <head.sha>:<path>`), not only the hunk.
+  when it is checked out, else `git show <head.sha>:<path>`), not only the hunk. In CI the
+  working tree has the default branch's `.claude/`, `.mcp.json`, `CLAUDE.md` and
+  `AGENTS.md`: if the PR changes one, read it with `git show`.
   When a function's signature or behaviour changes, Grep for its callers and read them.
 - With `--coverage` or `--perf`: read `evidence.md`, next to this file, for how to read
   and check those files.
