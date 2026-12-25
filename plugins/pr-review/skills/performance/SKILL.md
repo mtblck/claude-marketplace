@@ -38,6 +38,8 @@ fetching), the main routes a visitor lands on, and the pages listed in
   `upload --target=filesystem`. In Claude's cloud sandbox Chromium is preinstalled:
   set `CHROME_PATH` to it and pass `--settings.chromeFlags="--no-sandbox --headless=new"`.
   Report score, LCP, CLS, TBT and the top opportunities Lighthouse lists.
+- Check that the local server compresses responses (`curl -sI -H 'Accept-Encoding: gzip'`).
+  Without it, Lighthouse sees files three times their real size and the score is wrong.
 - If the PR or branch has a Vercel preview and it is reachable, a Lighthouse run
   against it is a useful second opinion (real CDN, headers, compression); Deployment
   Protection usually blocks it without a bypass token, so don't count on it.

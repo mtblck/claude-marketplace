@@ -20,6 +20,9 @@ lazy chunk (Vite: what `index.html` references; Next: the root main files).
 | CLS | +0.05, or crosses 0.1 | crosses 0.25 |
 | TBT | +200 ms | crosses 600 ms |
 
+Those catch one PR's jump. Slow growth needs a ceiling: initial JS over 200 KB is 🟡 and
+over 400 KB is 🔴, in an audit always and in a PR when the PR adds to it.
+
 A repo's `REVIEW.md` can set its own budgets or exempt a route; those win.
 
 Lighthouse is noisy, a few points and ~200 ms between identical runs. A score or
@@ -52,6 +55,8 @@ Improvements are worth one line of credit in the summary.
   whole subtree ships as client JS; a client component that only renders data and
   could be a server component; a large library imported in a client component when
   it could run on the server.
+- The same library bundled twice, once for the page and once for a worker. A service worker
+  that precaches chunks people may never use, or both copies.
 - Barrel files (`index.ts` re-exporting everything) pulled into a client entry.
 
 ### Images and media
@@ -84,6 +89,13 @@ Improvements are worth one line of credit in the summary.
 - Lists of hundreds of rows rendered without virtualisation; layout thrashing
   (reading layout in a loop that writes styles).
 - Animations of `width`/`height`/`top`/`left` instead of `transform`/`opacity`.
+
+### Interaction (editors, canvases, drag and drop)
+- Script time per pointer move, wheel or slider step, measured with the CPU slowed 4×:
+  over 50 ms feels slow. Look for state kept high in the tree that re-renders everything
+  on each move, and strings or lists rebuilt each time.
+- Long tasks on the main thread during exports, imports and parsing: move them to a
+  worker.
 
 ### Build config
 - Changes to `vite.config`, `next.config`, `tsconfig` targets, Browserslist or

@@ -43,14 +43,13 @@ If the repo can build and serve locally (`npm run build` plus `npm run preview`,
 preinstalled; use its `executablePath` rather than downloading a browser), for each
 flow:
 - Run axe with WCAG 2.2 A/AA tags (`@axe-core/playwright` if the repo has it, else
-  inject `axe-core` into the page) in every theme and at least one narrow viewport.
+  inject `axe-core` into the page, with `bypassCSP: true` when a CSP blocks it) in every theme and at least one narrow viewport.
 - Walk the flow with the keyboard only: Tab order, visible focus at each stop
   (screenshot the ones that look wrong), Escape on dialogs and menus, focus after
   each action.
 - Check 320 px width and 200% zoom for clipping and horizontal scroll, and
   `prefers-reduced-motion: reduce` via `page.emulateMedia`.
-- Read the accessibility tree (`page.accessibility.snapshot()` or
-  `locator.ariaSnapshot()`) for unnamed controls and live regions.
+- Read the accessibility tree (`locator.ariaSnapshot()`) for unnamed controls and live regions.
 
 Automated checks catch a minority of problems; they back up the code pass, never
 replace it. If the app can't run (missing env, backend), say so and what was skipped.

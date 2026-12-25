@@ -65,6 +65,12 @@ for (const raw of readFileSync(lcovPath, 'utf8').split('\n')) {
   }
 }
 
+// Code that should have coverage data. Without it, a changed file has no record because no test loads it.
+const isSource = (p) =>
+  /\.(tsx?|jsx?|mjs|cjs|mts|cts|vue|svelte|rs|py)$/i.test(p) &&
+  !/\.d\.ts$|[._-](test|spec|stories)\.[a-z]+$|\.config\.[a-z]+$/i.test(p) &&
+  !/(^|\/)(tests?|__tests__|__mocks__|e2e|fixtures?|scripts|\.github|dist|build|node_modules)\//i.test(p)
+
 const pct = (hit, found) => (found ? Math.round((hit / found) * 1000) / 10 : null)
 const stat = (hit, found) => ({ hit, found, pct: pct(hit, found) })
 const show = (s) => (s.found ? `${s.pct}% (${s.hit}/${s.found})` : '–')
@@ -124,9 +130,13 @@ if (isPr) {
     } catch {}
     const d = { lh: 0, lf: 0, bh: 0, bf: 0 }
     const changed = []
+    const notMeasured = []
     for (const [p, set] of added) {
       const f = files.get(p)
-      if (!f) continue // not instrumented: tests, config, types, files no test loads
+      if (!f) {
+        if (isSource(p)) notMeasured.push({ path: p, changedLines: set.size })
+        continue
+      }
       const instrumented = [...set].filter((n) => f.lines.has(n)).sort((a, b) => a - b)
       const uncovered = instrumented.filter((n) => f.lines.get(n) === 0)
       const branchLines = [...set].filter((n) => f.branches.has(n)).sort((a, b) => a - b)
@@ -156,6 +166,7 @@ if (isPr) {
       lines: stat(d.lh, d.lf),
       branches: stat(d.bh, d.bf),
       files: changed,
+      notMeasured: notMeasured.sort((a, b) => b.changedLines - a.changedLines),
     }
   }
 }
@@ -181,6 +192,11 @@ if (gaps.length) {
   if (gaps.length > 20) md.push(`| … ${gaps.length - 20} more in \`diff-coverage.json\` | | |`)
 } else if (diff && !diff.lines.found) {
   md.push('', 'No instrumented lines changed.')
+}
+if (diff?.notMeasured.length) {
+  const list = diff.notMeasured.slice(0, 20).map((f) => `\`${f.path}\` (${f.changedLines} lines)`).join(', ')
+  const more = diff.notMeasured.length > 20 ? ` and ${diff.notMeasured.length - 20} more` : ''
+  md.push('', `**Not in the percentages above:** no unit test loads these changed files (or they hold only types): ${list}${more}.`)
 }
 
 const failures = []

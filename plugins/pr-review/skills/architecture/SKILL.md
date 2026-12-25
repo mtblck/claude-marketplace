@@ -25,18 +25,15 @@ the folder layout, and what the ADRs and CLAUDE.md say the architecture should b
 
 ## 2. Measure
 
-- Line counts of every tracked source file, with the numstat command in the
-  checklist's "Size and shape" at `HEAD` and globs for the source files (e.g. `'*.ts' '*.tsx' '*.js' '*.jsx'
-  '*.vue' '*.svelte' '*.gd' '*.cs' '*.rs' '*.py' '*.md'` for skills), excluding the
-  exempt kinds in the checklist. Sort, and list every file over the checklist's
-  "look closer" limit.
-- Growth: for the ten largest, count the commits that touched each
-  (`git log --oneline -- <path>`) and measure the size at an older commit
-  (the same command; in a shallow clone, say history is
-  limited), so the report can say "grew from 900 to 3,300 lines in eight weeks
-  across 60 commits".
-- Churn hot spots: `git log --since=3.months --name-only --format=` and count paths;
-  a file that is both large and changed in most PRs is the top priority.
+Run `node ../audit/scripts/measure.mjs <repo>` (the path is relative to this skill's base
+directory). It gives the files over the size limits, the hotspots (big files that change
+often, ranked by lines × changes), the fastest growing files, and the totals now and 90
+days ago. It needs history: in a shallow clone, fetch it first, or say it's limited. Pass
+`--exempt <prefix>` for files the checklist exempts that it can't recognise.
+
+Hotspots are the top priority. For the worst ones say how they grew ("from 900 to 3,300
+lines in eight weeks across 60 changes") and what makes them change so often. For a
+plugin repo, also count the lines of each `SKILL.md`: the script skips Markdown.
 
 ## 3. Review in parallel
 

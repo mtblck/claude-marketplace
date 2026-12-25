@@ -59,6 +59,8 @@ How to apply:
   looking harmless on its own.
 - A component body that is mostly flat markup, with little state or logic, is graded one
   step lower.
+- The limit on parameters doesn't apply to numeric inner loops (pixels, geometry, audio)
+  where an options object would cost speed.
 - One file gets one size finding: put its long functions and its `useState` and
   `useEffect` counts in it as evidence, not as findings of their own.
 - Growth under 10 net lines (a small bug fix) is 🟡 rather than 🔴, and its fix can be a
@@ -81,7 +83,7 @@ How to apply:
 - Dependencies point one way: UI → application logic → domain logic → data access
   and platform. Domain logic does not import UI, framework or platform code; a
   module low in the stack never imports one above it. Flag new imports that
-  reverse the direction and new import cycles.
+  reverse the direction and new import cycles (a cycle of type-only imports is 🔵).
 - Shared code lives in one place. A second copy of a helper, constant, type or
   validation rule is a finding: name the existing one. Three similar blocks in one
   change is a missing function.
@@ -133,7 +135,9 @@ How to apply:
 
 In an audit there is no change to measure: grade each file and function by its current
 size against the same limits. The rules about growth, small changes and untouched files
-are for PRs only.
+are for PRs only. Group the over-limit files into a few findings, hotspots first, rather
+than one each. Also check that a linter runs in CI (with the hooks rules for React) and
+suggest a line limit in it: a machine catches growth that a reviewer lets through.
 
 Never flag formatting, import order or anything the linter or type checker
 catches.
