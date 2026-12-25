@@ -85,7 +85,8 @@ first commit, if the repo is empty).
    If a ruleset requires PRs on `main`, `changelog.yml` can't push; the release
    draft then fills Unreleased from the merged PRs instead.
 10. **`REVIEW.md`** (optional) from `templates/REVIEW.md` when the repo has review
-   focus worth stating: what matters most here, performance budgets, what to stop flagging.
+   focus worth stating: project type, size limits and files being split, what matters
+   most here, performance budgets, what to stop flagging.
 11. **`LICENSE`**: MIT unless Matt says otherwise.
 12. **Web projects on Vercel**: `vercel.json` with security headers and a CSP of
    `script-src 'self'`, and a `hosting:check` script that fails the build if

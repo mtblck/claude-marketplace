@@ -8,7 +8,7 @@ argument-hint: "[path | feature | 'branch'] (default: whole repo)"
 
 Find what an outsider (anonymous visitor, signed-in user of someone else's account,
 malicious contributor, compromised dependency) could actually do to this project, and
-prove each finding from the code. Pull requests already get a security angle from the
+prove each finding from the code. Pull requests already get a security pass from the
 `review` skill; this is the deeper pass over a whole repo or area.
 
 Scope from the arguments: a path or feature name, `branch` (changes on the current
