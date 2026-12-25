@@ -35,6 +35,11 @@ the next feature make it worse? Then check:
 
 ## Tests, docs and repo rules
 
+This reviewer also gets the coverage report, if any, and `evidence.md`.
+
+Secrets, whether or not the Security area runs: a credential, token or private key in
+any changed file, docs, tests and fixtures included, is 🔴. Never print its value.
+
 New or changed behaviour with no test that would fail without it; tests that can't fail
 or assert the wrong thing; tests deleted, skipped or weakened; README, docs or comments
 that the change makes wrong. Read the docs that describe what the PR touches (README,

@@ -78,8 +78,9 @@ it, and did we tell the user the truth?". Work from the data, not down the list.
 ## How to grade
 
 - 🔴 user content or personal data sent somewhere the user was told it wouldn't go;
+  user content sent to a third party the privacy page doesn't mention;
   secrets or personal data in logs or URLs; tracking before consent where consent
   is required; a privacy claim the change makes false.
-- 🟡 a new third party or SDK not on the privacy page; data collected with no use;
+- 🟡 a new third party or SDK that gets no user content and isn't on the privacy page; data collected with no use;
   no way to clear or delete new stored data; EXIF kept on shared uploads.
 - 🔵 coarser data would do; a self-hosting opportunity; clearer disclosure copy.

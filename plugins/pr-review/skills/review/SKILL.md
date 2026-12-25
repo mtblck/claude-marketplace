@@ -38,10 +38,12 @@ If the PR is closed or merged, stop and say so. Make sure `head.sha` and
 `origin/<base>` are present locally (`git fetch origin <base>` and
 `git fetch origin pull/<n>/head` if `git cat-file -e` can't find them).
 - Find the newest comment containing `<!-- claude-review head=<sha> -->`.
-  - Same sha as `head.sha`: stop, this head was already reviewed.
+  - Same sha as `head.sha`: stop, this head was already reviewed, unless its summary has
+    a **Not read** line; then review only those files.
   - Older sha that `git cat-file -e <sha>` finds: this is a **re-review**. Review only
     `git diff <sha>..<head.sha>`, and check whether the earlier review's blocking
-    findings are now fixed.
+    findings are now fixed. Also review, against the merge base, every file the earlier
+    summary lists under **Not read**.
   - Otherwise review the whole PR: `git diff origin/<base>...<head.sha>`.
 
 ## 2. Gather context
@@ -63,10 +65,12 @@ If the PR is closed or merged, stop and say so. Make sure `head.sha` and
   and check those files.
 - Project type: from the base branch, using the table in `../architecture/checklist.md`,
   for each app or package the PR touches.
-- Size table: line counts for the changed source files at the merge base
+- Size table: line counts for the changed source files (in a re-review, those changed
+  since the last one) at the merge base
   (`git merge-base origin/<base> <head.sha>`) and at the head, with the command in the
-  architecture checklist's "Size and shape". In a re-review still measure from the merge
-  base, so growth split over several pushes adds up.
+  architecture checklist's "Size and shape". Always measure from the merge
+  base, so growth split over several pushes adds up. For a renamed file, take the base
+  count at its `previous_filename` from the files API, so a move isn't growth.
 
 Then write a short summary of what the change does and why. Every reviewer in step 3
 gets it with the intent, the rules, the project type and the diff.
@@ -101,8 +105,9 @@ will cost), a suggested fix, and the severity from step 5.
 
 **No shortcuts on a big PR.** Every changed source file is read by someone. When the
 diff is too big for one reviewer (over about 1,500 changed lines), split it by
-directory and start more reviewers for each area. Generated files, lockfiles and
-fixtures can be skipped. If something still wasn't read, list it under **Not read** in
+directory and start more reviewers for each area. Generated files and
+fixtures only need a check for secrets, and lockfiles only the Dependencies section of
+the security checklist. If something still wasn't read, list it under **Not read** in
 the summary, and the verdict can't be ✅.
 
 Do not flag: formatting or anything a linter or the type checker will catch; issues

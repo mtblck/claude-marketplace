@@ -13,7 +13,8 @@ while the split happens; it never silences it.
 
 ## Project type
 
-Decide from the base branch, not from the PR. A monorepo can be several types, one
+Decide from the base branch, not from the PR (from the head when the app is new in the
+PR). A monorepo can be several types, one
 per app or package: judge each path by the type of the app it lives in.
 
 | Signal | Type | Profile |
@@ -130,6 +131,10 @@ How to apply:
 - 🟡 growth past a 🟡 limit; a broken project-type rule with no severity of its own; duplicated logic; logic in the wrong layer; a second
   way to do something the repo already does; a swallowed error.
 - 🔵 naming, comments, small simplifications with a concrete benefit.
+
+In an audit there is no change to measure: grade each file and function by its current
+size against the same limits. The rules about growth, small changes and untouched files
+are for PRs only.
 
 Never flag formatting, import order or anything the linter or type checker
 catches.

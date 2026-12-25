@@ -59,7 +59,7 @@ doing the task, not as a reader of the code. If the `web-design-guidelines` or
 
 - Works at 320 px wide and on a large desktop; nothing overflows or is cut off;
   no horizontal scroll except where it is the content (a canvas, a table).
-- Touch: targets at least 44×44 px, no hover-only actions, gestures have a button
+- Touch: targets of 44×44 px where there's room (🔵; under 24 px is an accessibility finding), no hover-only actions, gestures have a button
   alternative.
 - Keyboard shortcuts are discoverable (tooltip or help) and don't override
   browser or OS shortcuts users rely on.
