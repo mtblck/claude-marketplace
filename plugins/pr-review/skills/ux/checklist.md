@@ -26,11 +26,17 @@ doing the task, not as a reader of the code. If the `web-design-guidelines` or
 - Validation happens at a sensible time (on blur or submit, not on every keystroke
   before the user is done).
 
+- Try the failures on purpose (in a PR review, trace them in the code): a bad file while other work is open, a lazy chunk or model
+  that doesn't load, the clipboard or storage refused, an export during a running job.
+  Then carry on and reload: the app must recover, and the message must be on screen.
+
 ## Safety
 
 - Destructive or hard-to-undo actions (delete, replace, start over, overwrite,
   send, pay) either have undo or a confirmation that names what will be lost. Undo
   is better than a confirm dialog for frequent actions.
+- Everything that replaces the current work (open, paste, drop, new, a sample) protects
+  every kind of change, not only the most obvious one. Try each kind.
 - Unsaved work is protected: a warning before leaving, or autosave.
 - Primary and destructive buttons look different; the default (Enter) is the safe
   choice.
@@ -87,7 +93,7 @@ doing the task, not as a reader of the code. If the `web-design-guidelines` or
 - 🔴 a user can lose work or data without warning; a task can't be completed (a
   dead end, an error with no way forward); a destructive action with neither undo
   nor confirmation.
-- 🟡 a missing loading, empty or error state; an unhelpful error message; a
+- 🟡 a failure that is silent but loses nothing; a missing loading, empty or error state; an unhelpful error message; a
   pattern or token inconsistent with the rest of the app; broken layout at a
   supported size; hover-only actions.
 - 🔵 copy, hierarchy and polish with a concrete benefit.

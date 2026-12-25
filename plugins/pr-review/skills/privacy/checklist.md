@@ -42,6 +42,14 @@ it, and did we tell the user the truth?". Work from the data, not down the list.
 - Analytics: prefer cookieless, aggregate analytics. Cookies or identifiers that
   aren't strictly necessary need consent where the audience is in the EU or UK
   (ePrivacy/GDPR); a banner that sets them before the user chooses is a finding.
+- An opt-out switches off every counter and tracker, not just one of them.
+- `sessionStorage` and `localStorage` flags set by analytics count as storage, like
+  cookies do: disclose them.
+- A same-origin path can relay to another host (rewrites in `vercel.json`, a proxy route),
+  so `connect-src 'self'` alone doesn't prove that data stays put.
+- When checking in a browser, remember that analytics often turn themselves off on
+  localhost and under automation. Map the production host name to the local server and
+  hide the automation flag, or a clean result proves nothing.
 - No user identifiers, emails or free text in analytics event properties or URLs.
 - URLs and query strings don't carry personal data or tokens (they end up in logs,
   history and `Referer` headers); `Referrer-Policy` is `strict-origin-when-cross-origin`
@@ -61,6 +69,7 @@ it, and did we tell the user the truth?". Work from the data, not down the list.
   `localStorage` where any script on the origin can read it.
 - Server-side data has a retention rule: uploads, logs and temporary files are
   deleted when no longer needed (a storage lifecycle rule, a cron job).
+- Data left from a retired feature or a closed beta has an end date.
 - Users can delete their account and data, and export it, where the app has
   accounts. Deletion reaches backups, storage objects and third parties, or the
   privacy page says when it doesn't.
@@ -69,7 +78,9 @@ it, and did we tell the user the truth?". Work from the data, not down the list.
 
 - The privacy page, store listings (Chrome Web Store, App Store privacy labels),
   onboarding copy and README claims ("nothing leaves your device", "no tracking")
-  still match the code after the change. A claim the change makes false is 🔴.
+  still match the code after the change, the summary at the top included. A false claim
+  is 🔴 when personal data or user content goes somewhere people were told it wouldn't, and
+  🟡 when little is at stake (an incomplete list, an anonymous count that isn't mentioned).
 - Children: if the app could reasonably be used by under-13s (or under-16s in the
   EU), flag data collection to Matt rather than guess.
 - Email: marketing email needs opt-in and an unsubscribe; transactional email
@@ -80,7 +91,7 @@ it, and did we tell the user the truth?". Work from the data, not down the list.
 - 🔴 user content or personal data sent somewhere the user was told it wouldn't go;
   user content sent to a third party the privacy page doesn't mention;
   secrets or personal data in logs or URLs; tracking before consent where consent
-  is required; a privacy claim the change makes false.
+  is required; a false claim about where personal data or user content goes.
 - 🟡 a new third party or SDK that gets no user content and isn't on the privacy page; data collected with no use;
   no way to clear or delete new stored data; EXIF kept on shared uploads.
 - 🔵 coarser data would do; a self-hosting opportunity; clearer disclosure copy.

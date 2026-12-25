@@ -34,6 +34,14 @@ or wrappers that break what they provide.
   replacement of enough contrast; `:focus-visible` styles exist in both themes.
   (2.4.7, 1.4.11)
 - Focus is not hidden behind sticky headers, toasts or overlays. (2.4.11)
+- Focus rings have 3:1 contrast on every surface they appear on (panels, coloured
+  areas, images), not just the page background, and aren't cut off by a parent's
+  `overflow: hidden`. (2.4.7, 1.4.11)
+- Single-letter shortcuts can be turned off or remapped, or work only while their own
+  widget has focus. (2.1.4)
+- Canvas and drawing tools: placing, selecting and moving things has a keyboard route
+  (a crosshair moved with arrow keys, number fields, a list of objects). Only freehand
+  strokes are excused. A zoomed canvas can be panned by keyboard. (2.1.1, 2.5.7)
 - No keyboard traps, except modal dialogs, which trap focus while open, start focus
   inside, close on Escape and return focus to the trigger. (2.1.2)
 - After route changes, deletes and async loads, focus goes somewhere sensible (the
@@ -66,7 +74,8 @@ or wrappers that break what they provide.
   an underline or 3:1 against surrounding text plus a non-colour cue on focus/hover).
   (1.4.1)
 - Works at 320 CSS px wide without horizontal scrolling (except content that needs
-  two dimensions, like images, maps, tables), and at 200% zoom without loss.
+  two dimensions, like images, maps, tables), and at 200% zoom without loss. Check a short window too
+  (320×256): fixed bars can cover everything.
   Text containers don't clip with increased text spacing. (1.4.10, 1.4.4, 1.4.12)
 - Content shown on hover or focus (tooltips, popovers) can be dismissed with Escape,
   stays while the pointer is over it, and doesn't vanish on its own. (1.4.13)

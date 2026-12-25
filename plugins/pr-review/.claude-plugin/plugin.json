@@ -1,7 +1,7 @@
 {
   "name": "pr-review",
-  "version": "2.0.0",
-  "description": "Matt's pull request review: works out the project type (web app, Godot game, Claude plugin, browser extension, desktop app, library or CLI) and which areas a PR needs (correctness, code quality and architecture, tests and docs, security, privacy, accessibility, UI and UX, performance), holds file and function size limits, verifies every finding, optional inline comments plus a summary. Also a full project audit and one audit per area. Runs locally, from the Claude GitHub Action, or automatically before a Claude session marks its own PR ready.",
+  "version": "2.1.0",
+  "description": "Matt's pull request review: works out the project type (web app, Godot game, Claude plugin, browser extension, desktop app, library or CLI) and which areas a PR needs (correctness, code quality and architecture, tests and docs, security, privacy, accessibility, UI and UX, performance), holds file and function size limits, verifies every finding, optional inline comments plus a summary. Also a full project audit (every area plus tests, docs, dependencies, dead code, hotspots and the trend since the last audit) and one audit per area. Runs locally, from the Claude GitHub Action, or automatically before a Claude session marks its own PR ready.",
   "author": {
     "name": "mtblck"
   },

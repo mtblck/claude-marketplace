@@ -11,7 +11,7 @@
     {
       "name": "pr-review",
       "source": "./plugins/pr-review",
-      "description": "Verified, graded PR review that picks the areas each PR needs (code quality and architecture by project type, security, privacy, accessibility, UI and UX, performance) and holds file size limits, plus a full project audit and one audit per area. Used by the Claude review GitHub Action, and run by a hook before a Claude session marks its own PR ready.",
+      "description": "Verified, graded PR review that picks the areas each PR needs (code quality and architecture by project type, security, privacy, accessibility, UI and UX, performance) and holds file size limits, plus a full project audit (with hotspots and a trend) and one audit per area. Used by the Claude review GitHub Action, and run by a hook before a Claude session marks its own PR ready.",
       "category": "development"
     },
     {

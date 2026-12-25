@@ -87,9 +87,13 @@ to stop flagging), both read from the PR's base branch.
 The deeper, on-demand passes over a whole repo, a feature or a branch. They find what is
 already there, which no PR review reports:
 
-- `/pr-review:audit`: the full project review. Picks the areas that apply, runs them all
-  and merges them into one report with a grade per area and a fix-first list. Start here
-  on a repo that has only had PR reviews.
+- `/pr-review:audit`: the full project health check. Picks the areas that apply, adds
+  tests, docs, dependencies and dead code, runs them all and merges them into one report
+  with a grade per area and a fix-first list. It also ranks hotspots (big files that change
+  often) and shows what moved since the last audit, or over the last 90 days when there
+  isn't one. Start here on a repo that has only had PR reviews. Tests and docs use the
+  `maintenance` plugin's `test-gaps` and `docs-check` when it is on. In a public repo,
+  security findings stay in the conversation and are never saved.
 - `/pr-review:architecture`: code quality and architecture. Measures file sizes, growth
   and churn, maps dependencies, applies the project-type rules, and gives each oversized
   file a split plan as a series of small PRs.

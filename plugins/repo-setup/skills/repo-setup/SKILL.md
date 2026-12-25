@@ -106,12 +106,18 @@ test runs. No paid service and no secrets.
   - Rust (`cargo install cargo-llvm-cov` or `taiki-e/install-action`):
     `cargo llvm-cov --lcov --output-path coverage/lcov.info`.
   - Python (`pytest-cov`): `pytest --cov --cov-report=lcov:coverage/lcov.info`.
+  - **Count every source file, not only the ones tests load.** Vitest and Jest leave out
+    files no test imports, so the total looks high while the largest component has no
+    tests at all. Set `coverage.include` (Vitest) or `collectCoverageFrom` (Jest) to the
+    source folders, minus tests and types. The total drops the first time: that is the
+    real number.
   Non-npm jobs run their command, then the same `Coverage report` and
   `Upload coverage` steps as the template.
 - **What CI does:** `coverage-report.mjs` puts whole-repo and changed-line coverage
   in the job summary and writes `coverage/diff-coverage.json`; both are uploaded as
   the `coverage` artifact (14 days). The Claude review waits for that run, downloads
   the artifact and reports uncovered new functions and branches as 🟡 findings.
+  Changed source files with no coverage data at all are listed by name.
 - **Thresholds, opt in per repo:** none at first. Once the number is steady, set the
   repository variable `COVERAGE_MIN` (whole-repo line %) and/or `DIFF_COVERAGE_MIN`
   (changed-line %) under Settings → Secrets and variables → Actions → Variables; CI

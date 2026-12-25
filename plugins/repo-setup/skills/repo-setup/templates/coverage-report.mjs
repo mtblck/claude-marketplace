@@ -65,6 +65,19 @@ for (const raw of readFileSync(lcovPath, 'utf8').split('\n')) {
   }
 }
 
+// Code that should have coverage data. Without it, a changed file has no record because no test loads it.
+// Only this report's app (the folder that holds coverage/) and the languages it measures, so in a
+// multi-app repo one app's report doesn't list another's files.
+const appDir = repoPath(resolve(dirname(lcovPath), '..'))
+const language = (p) => p.match(/\.(rs|py)$/i)?.[1].toLowerCase() ?? 'js'
+const measured = new Set([...files.keys()].map(language))
+const isSource = (p) =>
+  (!appDir || p.startsWith(`${appDir}/`)) &&
+  measured.has(language(p)) &&
+  /\.(tsx?|jsx?|mjs|cjs|mts|cts|vue|svelte|rs|py)$/i.test(p) &&
+  !/\.d\.ts$|[._-](test|spec|stories|setup|config)\.[a-z]+$|(^|\/)(\.[^/]+|setupTests\.[a-z]+|test_[^/]*\.py|conftest\.py)$/i.test(p) &&
+  !/(^|\/)(tests?|__tests__|__mocks__|e2e|fixtures?|scripts|\.github|dist|build|node_modules)\//i.test(p)
+
 const pct = (hit, found) => (found ? Math.round((hit / found) * 1000) / 10 : null)
 const stat = (hit, found) => ({ hit, found, pct: pct(hit, found) })
 const show = (s) => (s.found ? `${s.pct}% (${s.hit}/${s.found})` : '–')
@@ -110,7 +123,7 @@ if (isPr) {
     const added = new Map()
     let path
     for (const l of patch.split('\n')) {
-      if (l.startsWith('+++ ')) path = l === '+++ /dev/null' ? undefined : l.slice(6)
+      if (l.startsWith('+++ ')) path = l === '+++ /dev/null' ? undefined : l.slice(6).replace(/\t$/, '') // git ends names with spaces in a tab
       const m = path && l.match(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/)
       if (m) {
         const set = added.get(path) || new Set()
@@ -124,9 +137,13 @@ if (isPr) {
     } catch {}
     const d = { lh: 0, lf: 0, bh: 0, bf: 0 }
     const changed = []
+    const notMeasured = []
     for (const [p, set] of added) {
       const f = files.get(p)
-      if (!f) continue // not instrumented: tests, config, types, files no test loads
+      if (!f) {
+        if (set.size && isSource(p)) notMeasured.push({ path: p, changedLines: set.size })
+        continue
+      }
       const instrumented = [...set].filter((n) => f.lines.has(n)).sort((a, b) => a - b)
       const uncovered = instrumented.filter((n) => f.lines.get(n) === 0)
       const branchLines = [...set].filter((n) => f.branches.has(n)).sort((a, b) => a - b)
@@ -156,6 +173,7 @@ if (isPr) {
       lines: stat(d.lh, d.lf),
       branches: stat(d.bh, d.bf),
       files: changed,
+      notMeasured: notMeasured.sort((a, b) => b.changedLines - a.changedLines),
     }
   }
 }
@@ -181,6 +199,11 @@ if (gaps.length) {
   if (gaps.length > 20) md.push(`| … ${gaps.length - 20} more in \`diff-coverage.json\` | | |`)
 } else if (diff && !diff.lines.found) {
   md.push('', 'No instrumented lines changed.')
+}
+if (diff?.notMeasured.length) {
+  const list = diff.notMeasured.slice(0, 20).map((f) => `\`${f.path}\` (${f.changedLines} lines)`).join(', ')
+  const more = diff.notMeasured.length > 20 ? ` and ${diff.notMeasured.length - 20} more` : ''
+  md.push('', `**Not in the percentages above:** no unit test loads these changed files (or they hold only types): ${list}${more}.`)
 }
 
 const failures = []

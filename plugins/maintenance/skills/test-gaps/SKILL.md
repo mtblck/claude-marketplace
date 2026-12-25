@@ -30,6 +30,9 @@ Claude's cloud sandbox use `gh api` (REST), not `gh pr`. Commit as
   latest `coverage` artifact from CI on `main`
   (`gh api repos/<o>/<r>/actions/workflows/ci.yml/runs?branch=main&status=success&per_page=1`,
   then its artifacts).
+- Compare the files in the lcov with the source tree first. Most runners leave out files
+  no test loads, so the biggest untested file can be missing instead of showing 0%. Rank
+  those files too, and give the total with them counted.
 - No test runner at all: the gap is the whole repo. Plan a first suite (step 4) and
   rank by reading the code instead of coverage.
 
