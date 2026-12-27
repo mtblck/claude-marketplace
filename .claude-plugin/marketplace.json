@@ -105,6 +105,16 @@
       "category": "design"
     },
     {
+      "name": "groundwork",
+      "source": {
+        "source": "github",
+        "repo": "mtblck/groundwork",
+        "sha": "4722fead830977b3d95f7f3a17c4333881f48efd"
+      },
+      "description": "Skills for making a game: Meshy models from drawings, model checks, mesh cleanup, hair cards, hit feel and play checks.",
+      "category": "design"
+    },
+    {
       "name": "web-design-guidelines",
       "source": "./plugins/web-design-guidelines",
       "description": "UI and accessibility review against Vercel's Web Interface Guidelines. Vendored (MIT).",
@@ -166,6 +176,16 @@
         "sha": "2ce8aa15d05bd57213e6f746f953aafb7ded7a8b"
       },
       "description": "obra/superpowers: brainstorming, writing and executing plans, TDD, systematic debugging, verification before completion, code review, subagent-driven development and worktrees (MIT, upstream).",
+      "category": "development"
+    },
+    {
+      "name": "godot-skills",
+      "source": {
+        "source": "github",
+        "repo": "MindsMaster/godot-claude-code-skills",
+        "sha": "e78c7df014e56ac766a15aff46bd689ff40b8cc8"
+      },
+      "description": "18 Godot 4 skills that steer Claude to built-in nodes, resources and settings across 2D, 3D, UI, audio, shaders, editor tools and headless testing. The skill text is in Chinese (MIT, upstream).",
       "category": "development"
     }
   ]
