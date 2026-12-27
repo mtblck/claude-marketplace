@@ -13,7 +13,7 @@
       "source": {
         "source": "github",
         "repo": "mtblck/proofmark",
-        "sha": "31b40dc8fa44573364e82ded1aae9e3fc92e7440"
+        "sha": "a1f25814c358731833ef77db06210ddf88c05cc7"
       },
       "description": "Proofmark (formerly pr-review): verified, graded PR review that picks the areas each PR needs (code quality and architecture by project type, security, privacy, accessibility, UI and UX, performance) and holds file size limits, plus an eval that scores the review on past PRs, lessons from dismissed and missed findings, a full project audit (with hotspots and a trend) and one audit per area. Used by the Claude review GitHub Action, and run by a hook before a Claude session marks its own PR ready. From its own repo (MIT, mtblck/proofmark).",
       "category": "development"

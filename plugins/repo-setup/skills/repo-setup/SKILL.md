@@ -40,7 +40,10 @@ first commit, if the repo is empty).
 4. **`.claude/settings.json`** from `templates/settings.json`: registers this
    marketplace (`mtblck/claude-marketplace`) and enables `proofmark`,
    `dependency-review`, `maintenance`, `repo-setup`, `side-projects` and `superpowers`, so anyone opening the repo in Claude Code
-   is offered the shared skills, and the GitHub Action can load them.
+   is offered the shared skills, and the GitHub Action can load them. In a repo that
+   already enables `pr-review@mtblck` (Proofmark's old name), replace it with
+   `proofmark@mtblck`, never both, here and in the `plugins:` lines of the Claude
+   workflows, and change `/pr-review:` to `/proofmark:` in `CLAUDE.md` and `REVIEW.md`.
 5. **CI**: `.github/workflows/ci.yml` from `templates/ci.yml`. Contract: a
    committed lockfile, `npm ci --ignore-scripts`, then `lint`, `test` and `build`
    when they exist. Drop the `e2e` job if there's no `npm run verify` (a
