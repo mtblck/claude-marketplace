@@ -31,6 +31,7 @@ plugins are installed as `<plugin>@mtblck`.
 | `superpowers` | brainstorm, plan, execute; TDD, systematic debugging, verification before completion, code review, worktrees | upstream [obra/superpowers](https://github.com/obra/superpowers), MIT |
 | `godot-skills` | 18 Godot 4 skills covering 2D, 3D, UI, audio, shaders, GDScript, C#, editor tools and headless testing. The skill text is in Chinese | upstream [MindsMaster/godot-claude-code-skills](https://github.com/MindsMaster/godot-claude-code-skills), MIT |
 | `sfx-skill` | Game sound effects built from synthesis and CC0 recordings: variants, seamless loops, loudness checks, a page to listen on, and exports for Godot and others. No AI audio model. Needs Python with numpy; the optional recordings are a 2.9 GB download | upstream [owoevan-dev/sfx-skill](https://github.com/owoevan-dev/sfx-skill), MIT |
+| `music-skill` | Game music written as editable notes and played on sampled instruments: seamless loops, separate layers for music that builds, mixing and mastering. No AI audio model. Needs Python with numpy, FFmpeg and FluidSynth; use FluidSynth 2.6 or newer, as Ubuntu 24.04's 2.3.4 adds clicks to the notes. All the instrument banks are a 4 GB download, or pick a few | upstream [owoevan-dev/music-skill](https://github.com/owoevan-dev/music-skill), MIT and GPL-3.0-or-later |
 
 **Vendored** plugins are copied into `plugins/` with their license and a README
 saying what changed. **Upstream** plugins are only an entry in

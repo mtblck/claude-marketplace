@@ -197,6 +197,16 @@
       },
       "description": "Designs game sound effects as editable layers of synthesis and CC0 recordings, with variants, seamless loops, loudness checks, a listening page and a Godot export. No AI audio model (MIT, upstream).",
       "category": "design"
+    },
+    {
+      "name": "music-skill",
+      "source": {
+        "source": "github",
+        "repo": "owoevan-dev/music-skill",
+        "sha": "dada3d394ad19a9bd009b1d8265fbe6d6640611b"
+      },
+      "description": "Writes game music as editable notes played on sampled instruments: seamless loops, separate layers for music that builds, mixing and mastering. No AI audio model (MIT, with GPL-3.0 host scripts, upstream).",
+      "category": "design"
     }
   ]
 }

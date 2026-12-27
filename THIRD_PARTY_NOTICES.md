@@ -22,6 +22,7 @@ Each vendored plugin's README lists what was changed from upstream.
 | `superpowers` | obra/superpowers | `2ce8aa15d05bd57213e6f746f953aafb7ded7a8b` | MIT, © 2025 Jesse Vincent |
 | `godot-skills` | MindsMaster/godot-claude-code-skills | `e78c7df014e56ac766a15aff46bd689ff40b8cc8` | MIT, © 2026 An5w1r |
 | `sfx-skill` | owoevan-dev/sfx-skill | `d03796ab90a04088f92f037d23a3ba3906d3da16` | MIT, © 2026 sfx-skill contributors |
+| `music-skill` | owoevan-dev/music-skill | `dada3d394ad19a9bd009b1d8265fbe6d6640611b` | MIT, © 2026 music-skill contributors; its three plugin-host scripts are GPL-3.0-or-later |
 
 Not included on purpose: `anthropics/claude-code`'s `plugins/` (all rights
 reserved; the Apache-2.0 copies in claude-plugins-official are used instead) and
