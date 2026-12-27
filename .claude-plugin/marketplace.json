@@ -109,9 +109,9 @@
       "source": {
         "source": "github",
         "repo": "mtblck/groundwork",
-        "sha": "ad2fd7af596b9ec88c224db780e830a448014d65"
+        "sha": "4722fead830977b3d95f7f3a17c4333881f48efd"
       },
-      "description": "Foundational skills for making a game. creature-to-meshy: turn an approved drawing into a Meshy 3D model, with the picture, settings, cost and what to look for. model-check: photograph a model from every side and measure its outline against the drawing.",
+      "description": "Skills for making a game: Meshy models from drawings, model checks, mesh cleanup, hair cards, hit feel and play checks.",
       "category": "design"
     },
     {
