@@ -86,7 +86,7 @@ first commit, if the repo is empty).
    draft then fills Unreleased from the merged PRs instead.
 10. **`REVIEW.md`** (optional) from `templates/REVIEW.md` when the repo has review
    focus worth stating: project type, size limits and files being split, what matters
-   most here, performance budgets, what to stop flagging.
+   most here, performance budgets, what to always check and what to stop flagging.
 11. **`LICENSE`**: MIT unless Matt says otherwise.
 12. **Web projects on Vercel**: `vercel.json` with security headers and a CSP of
    `script-src 'self'`, and a `hosting:check` script that fails the build if

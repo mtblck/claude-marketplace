@@ -59,7 +59,8 @@ request or input, the result), the evidence, the fix, and a severity.
 
 For each, a fresh subagent reads the code path end to end and confirms or rejects it:
 can that attacker really reach it, is there a check elsewhere (RLS behind an API, a
-middleware, a framework default) that stops it? Keep confirmed findings; downgrade the
+middleware, a framework default) that stops it? Is it on the checklist's "Don't report"
+list without a concrete path to harm? Keep confirmed findings; downgrade the
 far-fetched; note rejected ones in one line each.
 
 ## 4. Grade

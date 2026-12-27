@@ -23,6 +23,22 @@ Or why the report was skipped. Leave the line out when there was no report.>
 found, and improvements. When not measured, say why (no perf.yml, run not finished,
 build failed).>
 <**Not posted:** extra nits, one line each, if any.>
+<**Issue:** for a PR that fixes or closes an issue, each thing it asks for as done,
+partial or missing, in one line, e.g. "#12: export button ✓, Safari fix ✓, docs ✗".
+Leave out when no issue is linked that way.>
+<**Dismissed:** findings from an earlier review that a maintainer dismissed, one line
+each with who and why. Security findings and data-loss 🔴s whose dismissal didn't hold
+up are marked still open and still counted above.
+Leave out when none.>
+
+<details><summary>Seen in touched files, not caused by this PR (<n>)</summary>
+
+<Up to five verified pre-existing bugs, each with `file:line`, the bug and its scenario.
+Not part of the verdict. In a public repo, those with security or privacy impact are
+only counted here ("1 with security impact: run /pr-review:security privately"). Leave
+the whole block out when none.>
+
+</details>
 
 <details><summary>Considered and dropped</summary>
 

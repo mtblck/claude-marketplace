@@ -88,7 +88,10 @@ stacks the repo doesn't use.
   rate limiting or a challenge (Turnstile) and size limits.
 - Uploads: size and type checked on the server (by content, not the extension or
   `Content-Type` header); SVG and HTML uploads never served inline from the app's origin.
-- Unbounded loops, regexes (ReDoS) or recursion on user input.
+- Unbounded loops, regexes (ReDoS) or recursion on user input that runs on a server, in
+  server rendering, middleware or a shared worker, or on content one user stores and
+  others view, with the input that triggers it. On input a user typed for themselves, in
+  their own browser, it hurts only that user: not a security finding.
 
 ## Data and privacy
 
@@ -124,3 +127,27 @@ stacks the repo doesn't use.
   install-script story, licence compatible, and what they pull in transitively.
 - Lockfile changes match the manifest change; `resolved` URLs stay on the public
   registry. Dependabot PRs get the `dependency-review` plugin's full vetting instead.
+
+## Don't report
+
+Common false positives. Reviewers and verifiers reject these unless the finding names a
+concrete path to harm in this repo:
+
+- Denial of service or resource exhaustion in general ("an attacker could send many
+  requests"). Missing rate limits are reported only for the endpoints in "Abuse and
+  cost", where each request costs money, sends something or writes data.
+- Resource or memory leaks, unclosed handles: correctness or performance, not security.
+- Memory-safety bugs (buffer overflow, use-after-free) in memory-safe code (TypeScript,
+  JavaScript, Python, GDScript, safe Rust).
+- Secrets that are meant to be public: Supabase anon keys, Firebase web config,
+  publishable Stripe keys, analytics IDs. Their safety rests on the rules, so check those.
+  Decode a committed Supabase JWT and check its `role` claim: `service_role` and
+  `sb_secret_` keys are always reported.
+- Outdated dependencies with no advisory that reaches the code path (the dependencies
+  area and Dependabot cover versions).
+- Missing hardening headers on a static site that has no session, form or user content.
+- Theoretical timing attacks on comparisons that aren't of secrets.
+- Anything that needs the attacker to already have write access to the default branch,
+  the CI secrets, the machine or the user's browser extensions. A PR, its branch, a fork,
+  a comment or an issue is not that access: those are the attackers the CI section is for.
+- Findings in tests, fixtures and examples, apart from real secrets committed there.

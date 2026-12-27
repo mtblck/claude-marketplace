@@ -34,7 +34,8 @@ deny() {
 review_first() {
   deny "PR #$1 hasn't been reviewed in this session yet. Run /pr-review:review $1 \
 (print only, no --comment), fix every 🔴 and 🟡 finding it reports and push, then \
-mark the PR ready again. Only if the user explicitly said to skip the review for \
+mark the PR ready again. Never dismiss a review finding with a reaction or reply; \
+that is for the user. Only if the user explicitly said to skip the review for \
 this PR, record that with: echo $1 >> '$log'"
 }
 
