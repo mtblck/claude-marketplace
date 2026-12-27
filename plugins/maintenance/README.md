@@ -28,7 +28,7 @@ Keeping a project healthy between features. Matt's own; nothing vendored.
   writes, payments, parsing) using the coverage report, then on Matt's go writes
   tests for the top few in one PR, setting up a first test suite if there is none.
 
-Pull requests get the per-PR version of the docs check from `pr-review`, which
+Pull requests get the per-PR version of the docs check from Proofmark (`proofmark`), which
 also suggests an ADR when a PR makes or reverses a load-bearing decision, and
 changed-line coverage; the CHANGELOG and ADR templates, the `changelog.yml` /
 `claude-release.yml` workflows and the coverage script live in `repo-setup`.

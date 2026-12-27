@@ -9,7 +9,7 @@ argument-hint: "[path or area] (default: the whole repo)"
 Coverage percentages don't say what matters: one untested permission check outweighs a
 hundred untested labels. This ranks untested code by what breaks if it is wrong, then
 writes real tests for the top of the list. Pull requests already get changed-line
-coverage from `pr-review`; this is the whole-repo pass.
+coverage from Proofmark (`proofmark`); this is the whole-repo pass.
 
 Rules: report first; write tests only after Matt says go, in one PR. Don't change
 application code to make it testable unless that is unavoidable, and then say exactly
