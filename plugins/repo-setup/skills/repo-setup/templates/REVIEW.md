@@ -1,6 +1,6 @@
 # Review focus
 
-Read by the `pr-review` skill (from the base branch) on top of CLAUDE.md.
+Read by Proofmark's `review` skill (from the base branch) on top of CLAUDE.md.
 
 ## Project type
 
@@ -9,7 +9,7 @@ Read by the `pr-review` skill (from the base branch) on top of CLAUDE.md.
 
 ## Size and structure
 
-- <Optional limits that replace the defaults in pr-review's architecture checklist, with
+- <Optional limits that replace the defaults in Proofmark's architecture checklist, with
   the reason, e.g. "`src/schema.ts` may be long: it's one flat table definition".>
 - <Files being split, with the open issue: "`src/App.tsx`: split tracked in #12". Growth
   there is 🟡 instead of 🔴 until the issue closes.>
@@ -20,13 +20,13 @@ Read by the `pr-review` skill (from the base branch) on top of CLAUDE.md.
 
 ## Performance
 
-- <Optional budgets that replace the defaults in pr-review's performance checklist,
+- <Optional budgets that replace the defaults in Proofmark's performance checklist,
   e.g. "initial JS stays under 150 KB gzipped", or routes allowed to be heavy:
   "/editor loads Monaco on purpose". Pages to measure are `PAGES` in perf.yml.>
 
 ## Always check
 
-- <Rules to check on every PR, usually from `/pr-review:lessons` after a bug got
+- <Rules to check on every PR, usually from `/proofmark:lessons` after a bug got
   through, e.g. "New Supabase tables have RLS enabled in the same migration".>
 
 ## Don't flag

@@ -7,7 +7,7 @@ argument-hint: "[--issue owner/repo] [path or doc] (default: every doc in the re
 # Check the docs against the code
 
 Docs that are wrong are worse than none: people and Claude act on them. Pull requests
-already get a docs check from `pr-review` (the docs a PR makes wrong); this finds the
+already get a docs check from Proofmark (`proofmark`) (the docs a PR makes wrong); this finds the
 drift that accumulated anyway.
 
 Rules: report first; change docs only when Matt asks, in one PR. Docs and code comments

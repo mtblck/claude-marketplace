@@ -5,7 +5,7 @@ A motion and microinteraction skill by Seth Hobson, from
 (`plugins/ui-design/skills/interaction-design`, MIT, © 2024 Seth Hobson, see
 `LICENSE`; commit `0874a27b17a22e2b7c2e2bcd725768e0803cad06`). Only this one
 skill is vendored, not the rest of the `ui-design` plugin, whose accessibility
-and review skills overlap `pr-review` and `web-design-guidelines`.
+and review skills overlap `proofmark` and `web-design-guidelines`.
 
 Claude picks it up when adding hover and press feedback, loading and skeleton
 states, page transitions, toasts, gestures or scroll animations, or run it with

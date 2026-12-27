@@ -38,9 +38,12 @@ first commit, if the repo is empty).
    ADR for each load-bearing decision already made, if Matt wants them written
    now (`/maintenance:adr`).
 4. **`.claude/settings.json`** from `templates/settings.json`: registers this
-   marketplace (`mtblck/claude-marketplace`) and enables `pr-review`,
+   marketplace (`mtblck/claude-marketplace`) and enables `proofmark`,
    `dependency-review`, `maintenance`, `repo-setup`, `side-projects` and `superpowers`, so anyone opening the repo in Claude Code
-   is offered the shared skills, and the GitHub Action can load them.
+   is offered the shared skills, and the GitHub Action can load them. In a repo that
+   already enables `pr-review@mtblck` (Proofmark's old name), replace it with
+   `proofmark@mtblck`, never both, here and in the `plugins:` lines of the Claude
+   workflows, and change `/pr-review:` to `/proofmark:` in `CLAUDE.md` and `REVIEW.md`.
 5. **CI**: `.github/workflows/ci.yml` from `templates/ci.yml`. Contract: a
    committed lockfile, `npm ci --ignore-scripts`, then `lint`, `test` and `build`
    when they exist. Drop the `e2e` job if there's no `npm run verify` (a
@@ -55,7 +58,7 @@ first commit, if the repo is empty).
    a 3-day cooldown (7 for majors), Actions monthly. Keep an existing file's
    groups and held majors; add the cooldown.
 7. **Claude workflows** from `templates/`: `claude-review.yml` (runs the shared
-   `pr-review` skill when a PR is opened as non-draft or marked ready),
+   `proofmark` review when a PR is opened as non-draft or marked ready),
    `claude-dependabot.yml` (runs `dependency-review` on every Dependabot PR and
    posts one verdict comment), `claude-docs-check.yml` (monthly `docs-check` from
    `maintenance`, keeping one open issue listing docs drift; never edits docs) and
@@ -147,7 +150,7 @@ proxy), so there hand Matt the link instead:
 Free on public repos. On private repos secret scanning and CodeQL need GitHub's paid
 Secret Protection / Code Security; skip them there and say so, Dependabot alerts and
 updates are free everywhere. Results show under the repo's Security tab; the
-`security` skill in `pr-review` reads open alerts as part of an audit.
+`security` skill in `proofmark` reads open alerts as part of an audit.
 
 ## Public repos also get
 

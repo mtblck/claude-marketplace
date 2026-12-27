@@ -1,6 +1,6 @@
 {
   "name": "interaction-design",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Microinteractions, motion, transitions, loading states, gestures and scroll animations, with timing, easing and prefers-reduced-motion guidance (CSS and Motion for React).",
   "author": { "name": "Seth Hobson", "url": "https://github.com/wshobson" },
   "homepage": "https://github.com/wshobson/agents/tree/main/plugins/ui-design/skills/interaction-design",

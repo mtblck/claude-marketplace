@@ -97,7 +97,7 @@ Every repo gets the baseline in the `repo-setup` skill (same marketplace):
 `CLAUDE.md` (Inlay's is the model), a README that's the front door, `docs/`,
 `.claude/settings.json` enabling this marketplace, CI copied from
 `mtblck/boards`, the Claude review and `@claude` workflows that load the shared
-`pr-review` skill, `vercel.json` with security headers and a CSP of
+Proofmark review, `vercel.json` with security headers and a CSP of
 `script-src 'self'` plus a `hosting:check` script, and an MIT `LICENSE` unless
 Matt says otherwise. Matt then adds the `CLAUDE_CODE_OAUTH_TOKEN` secret
 (see `repo-setup`, "Hand back").

@@ -9,7 +9,8 @@ plugins are installed as `<plugin>@mtblck`.
 
 | Plugin | Skills | Source |
 | --- | --- | --- |
-| `pr-review` | `review`: PR review that works out the project type and runs only the areas the PR needs (correctness, tests and docs, code quality and architecture, security, privacy, accessibility, UI and UX, performance), flags files that keep growing past a size limit, every finding verified, graded 🔴/🟡/🔵, untested new code from CI coverage, optional inline comments, run by a hook before a session marks its own PR ready; `eval`: replays past PRs with known problems to score the review's recall and noise; `lessons`: proposes `REVIEW.md` rules from dismissed findings and bugs that got through; `audit`: full project health check with a grade per area, covering tests, docs, dependencies and dead code too, plus hotspots and the trend since the last audit; `architecture`, `security`, `privacy`, `accessibility` (WCAG 2.2 AA), `ux` and `performance` audits | Matt (from `mtblck/boards`) |
+| `proofmark` | Proofmark (formerly `pr-review`). `review`: PR review that works out the project type and runs only the areas the PR needs (correctness, tests and docs, code quality and architecture, security, privacy, accessibility, UI and UX, performance), flags files that keep growing past a size limit, every finding verified, graded 🔴/🟡/🔵, untested new code from CI coverage, optional inline comments, run by a hook before a session marks its own PR ready; `eval`: replays past PRs with known problems to score the review's recall and noise; `lessons`: proposes `REVIEW.md` rules from dismissed findings and bugs that got through; `audit`: full project health check with a grade per area, covering tests, docs, dependencies and dead code too, plus hotspots and the trend since the last audit; `architecture`, `security`, `privacy`, `accessibility` (WCAG 2.2 AA), `ux` and `performance` audits. Lives in [mtblck/proofmark](https://github.com/mtblck/proofmark), pinned by sha | Matt (from `mtblck/boards`) |
+| `pr-review` | The old name of `proofmark`, frozen at 2.2.1 and kept only until every repo has switched; its commands are `/pr-review:…` | Matt |
 | `dependency-review` | `dependabot`: Dependabot PR review: real diff, advisory reachability, supply-chain vetting, one verdict comment | Matt |
 | `repo-setup` | `repo-setup`: the baseline every repo gets: CI with coverage report, Dependabot, changelog, ADR template, bundle-size and Lighthouse checks, Claude workflows (review, Dependabot review, docs drift check, `@claude`), security settings | Matt |
 | `maintenance` | `release`: changelog and GitHub release from merged PRs; `docs-check`: README, docs, ADRs and privacy page against the code (also as a monthly drift issue); `adr`: decision records; `health-check`: weekly summary of alerts, red CI, skipped reviews, stale PRs and baseline drift across the repos; `test-gaps`: riskiest untested code, then tests for it | Matt |
@@ -43,7 +44,7 @@ a matching skill before acting, which is what makes the brainstorm, plan and
 TDD workflow kick in by itself. It costs some tokens per session; that's the
 intended trade.
 
-Plugin skills are namespaced: `/pr-review:review`, `/repo-setup:repo-setup`,
+Plugin skills are namespaced: `/proofmark:review`, `/repo-setup:repo-setup`,
 `/side-projects:new-project`, and so on. Claude also picks them up from their
 descriptions without the slash command.
 
@@ -53,7 +54,7 @@ Once, for every project:
 
 ```
 /plugin marketplace add mtblck/claude-marketplace
-/plugin install pr-review@mtblck
+/plugin install proofmark@mtblck
 /plugin install dependency-review@mtblck
 /plugin install maintenance@mtblck
 /plugin install side-projects@mtblck
@@ -76,7 +77,7 @@ template is [`plugins/repo-setup/skills/repo-setup/templates/settings.json`](plu
     }
   },
   "enabledPlugins": {
-    "pr-review@mtblck": true,
+    "proofmark@mtblck": true,
     "dependency-review@mtblck": true,
     "maintenance@mtblck": true,
     "repo-setup@mtblck": true,
@@ -107,8 +108,8 @@ so the workflows pass its git URL and need no token for it:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           plugin_marketplaces: https://github.com/mtblck/claude-marketplace.git
-          plugins: pr-review@mtblck
-          prompt: "/pr-review:review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}"
+          plugins: proofmark@mtblck
+          prompt: "/proofmark:review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}"
 ```
 
 Full workflows to copy into a repo's `.github/workflows/`:

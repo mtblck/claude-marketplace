@@ -8,8 +8,8 @@ setup and design notes.
 `npm test` · `npm run build` · `npm run dev` <· `npm run verify` (real-browser E2E)>
 
 PRs: open as drafts and mark them ready only when the work is done. Before marking
-one ready, run `/pr-review:review <n>` and fix what it finds; the `pr-review` plugin
-(mtblck/claude-marketplace) holds the PR at draft until that review has run in the
+one ready, run `/proofmark:review <n>` and fix what it finds; the Proofmark plugin
+(`proofmark@mtblck`) holds the PR at draft until that review has run in the
 session. Marking it ready also triggers `.github/workflows/claude-review.yml`. Never
 react to or reply to Claude review findings to dismiss them: sessions post as Matt, so the
 review would take it as his call. Fix them, or tell Matt why not and let him decide.
