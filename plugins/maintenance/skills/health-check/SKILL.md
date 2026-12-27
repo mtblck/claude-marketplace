@@ -88,8 +88,8 @@ more than 2 days. `requested_reviewers` that never answered count as awaiting re
   - `claude-dependabot.yml`: the `dependabot[bot]`-only guard (PR author and actor).
   - `dependabot.yml`: a `cooldown` block.
 - Still on Proofmark's old name: `.claude/settings.json`, `claude-review.yml` or
-  `claude.yml` loads `pr-review@mtblck`, which the marketplace drops once every repo
-  has switched. One line per repo, naming the files.
+  `claude.yml` loads `pr-review@mtblck`, which the marketplace no longer has, so its
+  reviews fail. One line per repo, naming the files.
 - A repo with none of the Claude workflows isn't on the baseline at all (Matt may have
   left it out on purpose): one line saying so, with its open setup PR if there is one,
   not a line per missing file.

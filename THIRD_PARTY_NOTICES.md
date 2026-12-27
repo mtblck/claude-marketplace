@@ -38,15 +38,10 @@ open source).
   Matt shared as an example. Rewritten and generalised here; the employer-specific
   repos, registries and commands were dropped.
 
-- `plugins/pr-review`: the rule that a spec's silence on a behaviour is not
-  permission, judged by a reasonable user's expectation, is adapted from
-  obra/superpowers `skills/requesting-code-review/code-reviewer.md` (MIT,
-  © 2025 Jesse Vincent).
-
 - `proofmark` (formerly `pr-review`) now lives in its own repo, mtblck/proofmark
   (MIT, Matt's own), pinned by sha; its THIRD_PARTY_NOTICES.md carries the
-  superpowers credit above. `plugins/pr-review` stays, unchanged, until every
-  repo has switched.
+  credit for the rule, adapted from obra/superpowers (MIT, © 2025 Jesse Vincent),
+  that a spec's silence on a behaviour is not permission.
 
 - `logowright` (formerly `brand-kit`) lives in its own repo, mtblck/logowright
   (MIT code; its name and logo are not), pinned by sha; its THIRD_PARTY_NOTICES.md lists the ideas it draws on.
