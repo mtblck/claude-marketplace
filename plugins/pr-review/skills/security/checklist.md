@@ -88,9 +88,10 @@ stacks the repo doesn't use.
   rate limiting or a challenge (Turnstile) and size limits.
 - Uploads: size and type checked on the server (by content, not the extension or
   `Content-Type` header); SVG and HTML uploads never served inline from the app's origin.
-- Unbounded loops, regexes (ReDoS) or recursion on user input that runs on a server or
-  in a shared worker, with the input that triggers it. In code that runs only in the
-  user's own browser, it hurts only that user: not a security finding.
+- Unbounded loops, regexes (ReDoS) or recursion on user input that runs on a server, in
+  server rendering, middleware or a shared worker, or on content one user stores and
+  others view, with the input that triggers it. On input a user typed for themselves, in
+  their own browser, it hurts only that user: not a security finding.
 
 ## Data and privacy
 
@@ -140,10 +141,13 @@ concrete path to harm in this repo:
   JavaScript, Python, GDScript, safe Rust).
 - Secrets that are meant to be public: Supabase anon keys, Firebase web config,
   publishable Stripe keys, analytics IDs. Their safety rests on the rules, so check those.
+  Decode a committed Supabase JWT and check its `role` claim: `service_role` and
+  `sb_secret_` keys are always reported.
 - Outdated dependencies with no advisory that reaches the code path (the dependencies
   area and Dependabot cover versions).
 - Missing hardening headers on a static site that has no session, form or user content.
 - Theoretical timing attacks on comparisons that aren't of secrets.
-- Anything that needs the attacker to already control the machine, the repo, CI secrets
-  or the user's browser extensions.
+- Anything that needs the attacker to already have write access to the default branch,
+  the CI secrets, the machine or the user's browser extensions. A PR, its branch, a fork,
+  a comment or an issue is not that access: those are the attackers the CI section is for.
 - Findings in tests, fixtures and examples, apart from real secrets committed there.

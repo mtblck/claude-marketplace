@@ -4,6 +4,9 @@ What each reviewer in step 3 of the `review` skill looks for. Give a reviewer it
 section, the checklist it names, and the shared context from step 2. Checklist paths are
 relative to the `review` skill's base directory.
 
+Every reviewer: return real bugs you see in a changed file that the PR didn't cause
+separately, as *pre-existing* with their area (step 3 of the skill), not as findings.
+
 ## Correctness
 
 Logic errors, wrong conditions, off-by-one, null or empty input, error paths that
@@ -15,7 +18,6 @@ code would expect: silence is not permission, and the finding is graded by its e
 that user.
 
 When two correctness reviewers run (step 3), each works alone from its own file order.
-Return pre-existing bugs separately, marked as such (step 3).
 
 ## Code quality and architecture
 
