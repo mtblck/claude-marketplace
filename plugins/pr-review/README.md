@@ -22,6 +22,22 @@ A separate agent verifies every finding, and the rest is graded 🔴 blocking, �
 fix or 🔵 nit. The summary names the areas skipped and why, and any file nobody read.
 With `--comment` it posts inline comments plus one summary comment carrying a
 `<!-- claude-review head=<sha> -->` marker, so a re-run reviews only what changed since.
+
+Also in every review:
+
+- **Two correctness passes** on PRs over about 300 changed lines, or that touch auth,
+  payments, data writes, migrations or security rules: independent reviewers with the
+  files in different orders, merged before verification.
+- **Linked issue**: a PR that fixes or closes an issue is checked against what the issue
+  asks for; an unexplained missing piece is 🟡.
+- **Dismissed findings**: on a re-review, a finding the author or a maintainer dismissed
+  (👎 or a reply) isn't raised again unless its code changed, and the summary lists it.
+- **Bugs already there**: real bugs a reviewer sees in a touched file that the PR didn't
+  cause go in a collapsed section of the summary (up to five), never inline and never in
+  the verdict, instead of being dropped.
+- **Security "Don't report" list**: common false positives (generic DoS, leaks, memory
+  safety in memory-safe code, public keys meant to be public) are rejected unless they
+  show a concrete path to harm. Rate limits on endpoints that cost money still count.
 The performance area reads the bundle-size and Lighthouse numbers from the repo's
 `perf.yml` run (the `repo-setup` template) when there is one.
 
@@ -80,7 +96,26 @@ lets everything through when `jq` is missing.
 
 Per-repo tuning lives in the reviewed repo, not here: `CLAUDE.md` rules and an
 optional `REVIEW.md` (project type, size limits and split plans, what matters most, what
-to stop flagging), both read from the PR's base branch.
+to always check, what to stop flagging), both read from the PR's base branch. A root
+`REVIEW.md` can include other files with a line holding only `@<file>`, and a `REVIEW.md`
+in a subdirectory adds rules for the files under it.
+
+## Measuring and tuning the review
+
+- `/pr-review:eval`: replays the review (`review --replay`, which never posts) on past
+  PRs with a known outcome and scores **recall** (known problems caught, in most runs) and
+  **noise** (findings per healthy PR). `--build` proposes cases from fix PRs, reverts,
+  human review comments and audits. Cases live in `.claude/review-eval/cases.json`, or in
+  a private file for security cases in a public repo. Run it before and after changing a
+  checklist or `REVIEW.md`; a change smaller than the run-to-run spread is noise.
+  `--baseline` also scores the bundled `/code-review` on the same cases.
+- `/pr-review:lessons`: reads what happened to past Claude reviews (fixed, dismissed,
+  ignored) and which bugs got through, and proposes `REVIEW.md` lines (`Always check`,
+  `Don't flag`), eval cases and plugin changes. It changes nothing unless asked.
+
+The ideas come from comparing this plugin with Anthropic's Code Review and `/eval-builder`,
+Cursor Bugbot, Greptile, CodeRabbit and Qodo (December 2026): they measure their reviews and
+learn from what happens to their comments, and this plugin now does both in git.
 
 ## Audits
 

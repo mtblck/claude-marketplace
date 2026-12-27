@@ -111,6 +111,10 @@ Print:
 6. **Covered and fine**, **not checked and why**, **considered and dropped**.
 7. **Suggested `REVIEW.md` lines** (project type, limits, exemptions, files being split) so
    PR reviews hold the new baseline.
+8. **Missed by review**: for the top findings, whether a reviewed PR brought them in or
+   grew them (blame the lines, or the file's growth for a size finding). Each one is a
+   candidate case for the `eval` skill; `/pr-review:lessons` turns repeated misses into
+   `REVIEW.md` lines.
 
 ## 7. Offer to save it
 

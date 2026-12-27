@@ -24,6 +24,16 @@ Read by the `pr-review` skill (from the base branch) on top of CLAUDE.md.
   e.g. "initial JS stays under 150 KB gzipped", or routes allowed to be heavy:
   "/editor loads Monaco on purpose". Pages to measure are `PAGES` in perf.yml.>
 
+## Always check
+
+- <Rules to check on every PR, usually from `/pr-review:lessons` after a bug got
+  through, e.g. "New Supabase tables have RLS enabled in the same migration".>
+
 ## Don't flag
 
-- <e.g. Copy and wording in the landing page; Matt edits that by hand.>
+- <e.g. Copy and wording in the landing page; Matt edits that by hand. Keep each line
+  narrow: a path, a file type or a kind of change.>
+
+<!-- A line holding only @<file> includes that file from beside this one (up to eight).
+A REVIEW.md in a subdirectory adds rules for the files under it, e.g. a stricter
+packages/core/REVIEW.md in a monorepo. Every copy is read from the base branch. -->
