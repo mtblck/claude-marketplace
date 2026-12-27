@@ -19,12 +19,6 @@
       "category": "development"
     },
     {
-      "name": "pr-review",
-      "source": "./plugins/pr-review",
-      "description": "The old name of proofmark, frozen at 2.2.1 and kept only until every repo has switched to proofmark@mtblck. Use proofmark instead.",
-      "category": "development"
-    },
-    {
       "name": "dependency-review",
       "source": "./plugins/dependency-review",
       "description": "Reviews Dependabot PRs: real diff, advisory reachability with evidence, supply-chain vetting of every new version. Used by the Dependabot review GitHub Action.",
