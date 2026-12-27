@@ -36,7 +36,7 @@ Also in every review:
 - **Bugs already there**: real bugs a reviewer sees in a touched file that the PR didn't
   cause go in a collapsed section of the summary (up to five), never inline and never in
   the verdict, instead of being dropped. In a public repo, ones with security or privacy
-  impact are printed but not posted.
+  impact are only counted, and no reviewer or verifier returns their details.
 - **Security "Don't report" list**: common false positives (generic DoS, leaks, memory
   safety in memory-safe code, public keys meant to be public) are rejected unless they
   show a concrete path to harm. Missing rate limits on endpoints that cost money, send

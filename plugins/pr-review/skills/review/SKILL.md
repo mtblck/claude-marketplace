@@ -33,6 +33,10 @@ Rules for you and every subagent you start:
 ## 1. Load the PR
 
 - `gh api repos/<owner>/<repo>/pulls/<n>`: title, body, state, `base.ref`, `head.sha`.
+- `gh api repos/<owner>/<repo> --jq .private`. Any run on a repo that is public, or whose
+  visibility you can't tell, is a **public run**, with or without `--comment`: its output
+  and every subagent's result can end up in a public log or a reply on the PR (see
+  step 3). `--replay` runs are never public runs.
 - `gh api --paginate repos/<owner>/<repo>/pulls/<n>/files`: changed files.
 - `gh api --paginate repos/<owner>/<repo>/issues/<n>/comments`: earlier comments.
 - `gh api --paginate repos/<owner>/<repo>/pulls/<n>/comments`: earlier inline comments
@@ -133,7 +137,8 @@ If the PR is closed or merged, stop and say so. Make sure `head.sha` and
   count at its `previous_filename` from the files API, so a move isn't growth.
 
 Then write a short summary of what the change does and why. Every reviewer in step 3
-gets it with the intent, the rules, the project type and the diff.
+gets it with the intent, the rules, the project type, the diff and the merge-base sha,
+and every verifier in step 4 gets the merge-base sha too.
 
 The checklists live in this plugin, at paths relative to this skill's base directory.
 Read them from there, never from the PR.
@@ -177,6 +182,14 @@ grade it: return it separately as *pre-existing*, with `file:line`, the bug and 
 scenario. Only in files the PR changes, only bugs on a realistic path (not style or
 structure), and it never counts toward the verdict. Tag it with its area.
 
+In a **public run**, tell every reviewer, in its brief: before calling a bug with
+security or privacy impact pre-existing, check it yourself at the merge base (`git show
+<merge-base>:<path>`, the merge base, not the last reviewed sha). If it isn't there
+unchanged, or the PR makes it reachable or worse, it is a normal finding. If it is
+there, return only that one exists and its area, with no file, line, code, description
+or scenario. Those are counted, not verified or described anywhere in the run. Other
+pre-existing bugs are returned in full as above.
+
 **No shortcuts on a big PR.** Every changed source file is read by someone. When the
 diff is too big for one reviewer (over about 1,500 changed lines), split it by
 directory and start more reviewers for each area. Generated files and
@@ -208,7 +221,13 @@ isn't exempt and that the proposed split matches what is in it. "It was already 
 does not reject it.
 For a pre-existing bug: confirm it exists unchanged at the merge base (`git show
 <merge-base>:<path>`) and that the scenario is real. A bug the PR does make worse or
-reach more often is the PR's finding, graded normally.
+reach more often is the PR's finding, graded normally. (The public-run ones withheld in
+step 3 were checked by their reviewer and have nothing to verify.)
+
+In a public run, tell every verifier, in its brief: if you reject a finding because the
+bug is already at the merge base unchanged and it has security or privacy impact, return
+only "pre-existing, <area>", with no details. It joins the pre-existing count and is left
+out of "Considered and dropped".
 
 Keep only confirmed findings. Merge duplicates. If a finding is real but its scenario is
 far-fetched, downgrade it rather than keep its severity.
@@ -228,12 +247,9 @@ far-fetched, downgrade it rather than keep its severity.
   in the summary.
 
 Pre-existing bugs get no grade. Keep the five most serious; they go in the summary only.
-In a public repo (or when you can't tell), a pre-existing bug with security or privacy
-impact is never posted: the summary says only how many there were and to run
-`/pr-review:security` privately, since the bug is live on the default branch. With
-`--comment` in a public repo, don't print its details either (in CI the printed output
-lands in a public log): print the count only. In a local session without `--comment`,
-print it in full.
+In a public run, pre-existing bugs with security or privacy impact have no details to
+show (step 3): the summary gives only their number and says to run `/pr-review:security`
+privately.
 
 Cap the posted findings at ten, highest severity first. A 🔴 is never cut by the cap.
 An area's checklist has its own grading notes; use them.
