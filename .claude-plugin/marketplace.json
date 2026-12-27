@@ -187,6 +187,16 @@
       },
       "description": "18 Godot 4 skills that steer Claude to built-in nodes, resources and settings across 2D, 3D, UI, audio, shaders, editor tools and headless testing. The skill text is in Chinese (MIT, upstream).",
       "category": "development"
+    },
+    {
+      "name": "sfx-skill",
+      "source": {
+        "source": "github",
+        "repo": "owoevan-dev/sfx-skill",
+        "sha": "d03796ab90a04088f92f037d23a3ba3906d3da16"
+      },
+      "description": "Designs game sound effects as editable layers of synthesis and CC0 recordings, with variants, seamless loops, loudness checks, a listening page and a Godot export. No AI audio model (MIT, upstream).",
+      "category": "design"
     }
   ]
 }
