@@ -33,8 +33,9 @@ page by page until a page's last `updated_at` is before the window starts, keepi
 with `merged_at` in the window). For each, the summary comments with
 `<!-- claude-review head=<sha> -->` (`issues/<n>/comments`) and the inline review
 comments (`pulls/<n>/comments`), with reactions and replies. A Claude finding is an
-inline comment that starts with 🔴, 🟡 or 🔵 and was posted by the same account as the
-summary comment.
+inline comment that starts with 🔴, 🟡 or 🔵 and was posted by the same account as a
+summary comment that passes the `review` skill's trust rule (its step 1: a bot or
+maintainer account).
 
 ## 2. Classify each finding
 

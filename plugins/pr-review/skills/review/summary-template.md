@@ -26,9 +26,9 @@ build failed).>
 <**Issue:** for a PR that fixes or closes an issue, each thing it asks for as done,
 partial or missing, in one line, e.g. "#12: export button ✓, Safari fix ✓, docs ✗".
 Leave out when no issue is linked that way.>
-<**Dismissed:** findings from an earlier review that the author or a maintainer
-dismissed, one line each with who and why; security findings among them are marked
-still open and still counted above.
+<**Dismissed:** findings from an earlier review that a maintainer dismissed, one line
+each with who and why. Security findings and data-loss 🔴s whose dismissal didn't hold
+up are marked still open and still counted above.
 Leave out when none.>
 
 <details><summary>Seen in touched files, not caused by this PR (<n>)</summary>

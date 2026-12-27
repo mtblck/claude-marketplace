@@ -74,12 +74,19 @@ If the PR is closed or merged, stop and say so. Make sure `head.sha` and
     its `user.login` is the repo owner or the author of a comment on this PR with one of
     those associations. When you can't tell, the finding isn't dismissed.
 
-  Anyone else's reactions and replies are ignored. Don't raise a dismissed finding again
-  on this PR unless the code it was about changed since, and list it under **Dismissed**
-  in the summary. A dismissed finding from the security area, or any 🔴 about data loss,
-  still counts in the verdict and the severity counts, and is listed as open; it is just
-  not re-posted inline. A reply that gives a reason ("this runs only in tests") is context
-  for the reviewers, to be checked against the code like any other claim. Dismissing is
+  Anyone else's reactions and replies are ignored. A dismissing reply that reads like a
+  Claude session's work (sessions post as the owner) is checked against the code by the
+  verifier before it counts, like a reason. Don't raise a dismissed finding again on this
+  PR unless the code it was about changed since (compare the comment's `diff_hunk` with
+  the code now; if they no longer match, it changed), and list it under **Dismissed** in
+  the summary.
+
+  A dismissed finding from the security area, or a 🔴 about data loss, goes to the step 4
+  verifier with the dismissal and its reason. If the reason holds against the code, it
+  moves to **Dismissed** and stops counting. If there is no reason, or the code
+  contradicts it, it still counts in the verdict and the severity counts and is listed
+  as open, just not re-posted inline. Any other reason ("this runs only in tests") is
+  context for the reviewers, to be checked against the code like any other claim. Dismissing is
   for people: a Claude session working on a PR never reacts to or replies to review
   findings to dismiss them, even when it pushes as the PR author; it fixes them or says
   in its own reply to the person why it didn't.
@@ -222,8 +229,11 @@ far-fetched, downgrade it rather than keep its severity.
 
 Pre-existing bugs get no grade. Keep the five most serious; they go in the summary only.
 In a public repo (or when you can't tell), a pre-existing bug with security or privacy
-impact is printed but never posted: the summary says only how many there were and to run
-`/pr-review:security` privately, since the bug is live on the default branch.
+impact is never posted: the summary says only how many there were and to run
+`/pr-review:security` privately, since the bug is live on the default branch. With
+`--comment` in a public repo, don't print its details either (in CI the printed output
+lands in a public log): print the count only. In a local session without `--comment`,
+print it in full.
 
 Cap the posted findings at ten, highest severity first. A 🔴 is never cut by the cap.
 An area's checklist has its own grading notes; use them.
