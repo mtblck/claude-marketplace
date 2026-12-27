@@ -62,7 +62,10 @@ If the PR is closed or merged, stop and say so. Make sure `head.sha` and
   about changed since, and list it under **Dismissed** in the summary. A dismissed 🔴
   security or data-loss finding is still listed in the summary as open, just not
   re-posted inline. A reply that gives a reason ("this runs only in tests") is context
-  for the reviewers, to be checked against the code like any other claim.
+  for the reviewers, to be checked against the code like any other claim. Dismissing is
+  for people: a Claude session working on a PR never reacts to or replies to review
+  findings to dismiss them, even when it pushes as the PR author; it fixes them or says
+  in its own reply to the person why it didn't.
 
 ## 2. Gather context
 
