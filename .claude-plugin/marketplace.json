@@ -177,6 +177,16 @@
       },
       "description": "obra/superpowers: brainstorming, writing and executing plans, TDD, systematic debugging, verification before completion, code review, subagent-driven development and worktrees (MIT, upstream).",
       "category": "development"
+    },
+    {
+      "name": "godot-skills",
+      "source": {
+        "source": "github",
+        "repo": "MindsMaster/godot-claude-code-skills",
+        "sha": "e78c7df014e56ac766a15aff46bd689ff40b8cc8"
+      },
+      "description": "18 Godot 4 skills that steer Claude to built-in nodes, resources and settings across 2D, 3D, UI, audio, shaders, editor tools and headless testing. The skill text is in Chinese (MIT, upstream).",
+      "category": "development"
     }
   ]
 }

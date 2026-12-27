@@ -29,6 +29,7 @@ plugins are installed as `<plugin>@mtblck`.
 | `ui-ux-pro-max` | searchable styles, palettes, fonts, UX rules per stack | upstream [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), MIT |
 | `interface-design` | design engineering and design review, decisions kept across sessions | upstream [Dammyjay93/interface-design](https://github.com/Dammyjay93/interface-design), MIT |
 | `superpowers` | brainstorm, plan, execute; TDD, systematic debugging, verification before completion, code review, worktrees | upstream [obra/superpowers](https://github.com/obra/superpowers), MIT |
+| `godot-skills` | 18 Godot 4 skills covering 2D, 3D, UI, audio, shaders, GDScript, C#, editor tools and headless testing. The skill text is in Chinese | upstream [MindsMaster/godot-claude-code-skills](https://github.com/MindsMaster/godot-claude-code-skills), MIT |
 
 **Vendored** plugins are copied into `plugins/` with their license and a README
 saying what changed. **Upstream** plugins are only an entry in
