@@ -30,6 +30,7 @@ plugins are installed as `<plugin>@mtblck`.
 | `interface-design` | design engineering and design review, decisions kept across sessions | upstream [Dammyjay93/interface-design](https://github.com/Dammyjay93/interface-design), MIT |
 | `superpowers` | brainstorm, plan, execute; TDD, systematic debugging, verification before completion, code review, worktrees | upstream [obra/superpowers](https://github.com/obra/superpowers), MIT |
 | `godot-skills` | 18 Godot 4 skills covering 2D, 3D, UI, audio, shaders, GDScript, C#, editor tools and headless testing. The skill text is in Chinese | upstream [MindsMaster/godot-claude-code-skills](https://github.com/MindsMaster/godot-claude-code-skills), MIT |
+| `sfx-skill` | Game sound effects built from synthesis and CC0 recordings: variants, seamless loops, loudness checks, a page to listen on, and exports for Godot and others. No AI audio model. Needs Python with numpy; the optional recordings are a 2.9 GB download | upstream [owoevan-dev/sfx-skill](https://github.com/owoevan-dev/sfx-skill), MIT |
 
 **Vendored** plugins are copied into `plugins/` with their license and a README
 saying what changed. **Upstream** plugins are only an entry in

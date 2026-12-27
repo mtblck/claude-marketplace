@@ -21,6 +21,7 @@ Each vendored plugin's README lists what was changed from upstream.
 | `interface-design` | Dammyjay93/interface-design | `2f9be3206855bcb2d1d0af262c8bae25cba6658d` | MIT, © 2026 Damola Akinleye |
 | `superpowers` | obra/superpowers | `2ce8aa15d05bd57213e6f746f953aafb7ded7a8b` | MIT, © 2025 Jesse Vincent |
 | `godot-skills` | MindsMaster/godot-claude-code-skills | `e78c7df014e56ac766a15aff46bd689ff40b8cc8` | MIT, © 2026 An5w1r |
+| `sfx-skill` | owoevan-dev/sfx-skill | `d03796ab90a04088f92f037d23a3ba3906d3da16` | MIT, © 2026 sfx-skill contributors |
 
 Not included on purpose: `anthropics/claude-code`'s `plugins/` (all rights
 reserved; the Apache-2.0 copies in claude-plugins-official are used instead) and
