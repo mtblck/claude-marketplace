@@ -1,6 +1,6 @@
 {
   "name": "pr-review",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Matt's pull request review: works out the project type (web app, Godot game, Claude plugin, browser extension, desktop app, library or CLI) and which areas a PR needs (correctness, code quality and architecture, tests and docs, security, privacy, accessibility, UI and UX, performance), holds file and function size limits, verifies every finding (two correctness passes on big or risky PRs), checks linked issues are done, remembers findings dismissed on the same PR, lists bugs already in touched files apart, optional inline comments plus a summary. An eval that replays past PRs to score what reviews catch and how noisy they are, and lessons that propose REVIEW.md rules from dismissed findings and missed bugs. Also a full project audit (every area plus tests, docs, dependencies, dead code, hotspots and the trend since the last audit) and one audit per area. Runs locally, from the Claude GitHub Action, or automatically before a Claude session marks its own PR ready.",
   "author": {
     "name": "mtblck"

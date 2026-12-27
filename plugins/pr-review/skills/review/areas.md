@@ -5,7 +5,8 @@ section, the checklist it names, and the shared context from step 2. Checklist p
 relative to the `review` skill's base directory.
 
 Every reviewer: return real bugs you see in a changed file that the PR didn't cause
-separately, as *pre-existing* with their area (step 3 of the skill), not as findings.
+separately, as *pre-existing* with their area (step 3 of the skill), not as findings. In a
+public run, one with security or privacy impact is returned as its area only, no details.
 
 ## Correctness
 
