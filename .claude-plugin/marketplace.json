@@ -13,9 +13,9 @@
       "source": {
         "source": "github",
         "repo": "mtblck/proofmark",
-        "sha": "4feab972d455a9091a155e81c72e81115e07974f"
+        "sha": "5cf6507bb3ddef5c3d17d05140f2099089ab8146"
       },
-      "description": "Proofmark (formerly pr-review): verified, graded PR review that picks the areas each PR needs (code quality and architecture by project type, security, privacy, accessibility, UI and UX, performance), checks Godot games for what goes wrong on screen, in sound and in play, and holds file size limits, plus an eval that scores the review on past PRs, lessons from dismissed and missed findings, a full project audit (with hotspots and a trend) and one audit per area. Used by the Claude review GitHub Action, and run by a hook before a Claude session marks its own PR ready. From its own repo (MIT, mtblck/proofmark).",
+      "description": "Proofmark (formerly pr-review): verified, graded PR review that picks the areas each PR needs (code quality and architecture by project type, security, privacy, accessibility, UI and UX, performance), checks public and private APIs and packages for breaking changes, publishing and testability, checks Godot games for what goes wrong on screen, in sound and in play, and holds file size limits, plus an eval that scores the review on past PRs, lessons from dismissed and missed findings, a full project audit (with hotspots and a trend) and one audit per area. Used by the Claude review GitHub Action, and run by a hook before a Claude session marks its own PR ready. From its own repo (MIT, mtblck/proofmark).",
       "category": "development"
     },
     {

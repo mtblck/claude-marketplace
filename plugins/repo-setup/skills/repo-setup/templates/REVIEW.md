@@ -4,8 +4,12 @@ Read by Proofmark's `review` skill (from the base branch) on top of CLAUDE.md.
 
 ## Project type
 
-- <Optional, when it isn't obvious from the files: web app, Godot game, Claude plugin,
-  browser extension, desktop app, library or CLI; one line per app in a monorepo.>
+- <Optional, when it isn't obvious from the files: web app, API or backend
+  service, Godot game, Claude plugin, browser extension, desktop app, library, package or
+  CLI; one line per app in a monorepo.>
+- <Optional, for an API or package: who uses it, since that decides how strict the review is
+  about breaking changes: public, private but deployed apart (a mobile app, another repo),
+  or private and shipped together.>
 
 ## Size and structure
 
