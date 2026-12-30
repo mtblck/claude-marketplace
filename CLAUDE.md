@@ -26,7 +26,8 @@ to try one plugin · `claude plugin marketplace add ./` for the whole checkout.
 - The workflow templates in `plugins/repo-setup/skills/repo-setup/templates/`
   are what every repo copies. Keep the fork-PR skip (manual runs included), the
   author-association guard on `@claude`, the Dependabot-only guard on
-  `claude-dependabot.yml`, the default-branch swap of `.claude/`, `.mcp.json` and
+  `claude-dependabot.yml` (and its split: Claude's job read-only, only the `post`
+  job, which runs no Claude, can write), the default-branch swap of `.claude/`, `.mcp.json` and
   `CLAUDE.md`, and `claude-release.yml` / `release --draft` never tagging, publishing or merging (PR title text only reaches
   `changelog.yml` through `env`).
 - The repo is public so every repo and session can load it without a token:
