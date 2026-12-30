@@ -96,7 +96,7 @@ jobs:
           plugins: proofmark@mtblck
           prompt: "/proofmark:dependabot --out ${{ github.repository }}/pull/${{ env.PR }}"
           claude_args: >-
-            --allowedTools "Read,Grep,Glob,Agent,Bash(gh api:*),Bash(git fetch:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git rev-parse:*),Bash(git cat-file:*),Bash(npm view:*),Bash(npm diff --ignore-scripts:*),Bash(npm pack --ignore-scripts --pack-destination /tmp/depreview/:*),Bash(jq:*),Bash(mkdir -p /tmp/depreview/:*),Bash(tar -xzf /tmp/depreview/:*),Bash(unzip -q /tmp/depreview/:*),Edit(//tmp/depreview/comment.md),Bash(diff -r:*),Bash(curl -sSf https://api.osv.dev/:*),Bash(curl -sSf https://pypi.org/:*),Bash(curl -sSfL https://files.pythonhosted.org/:*),Bash(curl -sSf https://crates.io/:*),Bash(curl -sSfL https://static.crates.io/:*)"
+            --allowedTools "Read,Grep,Glob,Agent,Bash(gh api:*),Bash(git fetch:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git rev-parse:*),Bash(git cat-file:*),Bash(npm view:*),Bash(npm diff --ignore-scripts:*),Bash(npm pack --ignore-scripts --pack-destination /tmp/depreview/*),Bash(jq:*),Bash(mkdir -p /tmp/depreview/*),Bash(tar -xzf /tmp/depreview/*),Bash(unzip -q /tmp/depreview/*),Edit(//tmp/depreview/comment.md),Bash(diff -r:*),Bash(curl -sSf https://api.osv.dev/*),Bash(curl -sSf https://pypi.org/*),Bash(curl -sSfL https://files.pythonhosted.org/*),Bash(curl -sSf https://crates.io/*),Bash(curl -sSfL https://static.crates.io/*)"
           show_full_output: true
       # Only the comment leaves this job, never the unpacked packages.
       - id: comment
@@ -134,6 +134,7 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number || inputs.pr }}
         run: |
+          set -o pipefail
           [[ $PR =~ ^[0-9]+$ ]] || { echo "::error::Bad PR number."; exit 1; }
           body=review/comment.md
           if [ "$(wc -c < "$body")" -gt 60000 ]; then echo "::error::Comment too long."; exit 1; fi
