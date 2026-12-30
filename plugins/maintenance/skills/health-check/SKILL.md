@@ -43,7 +43,7 @@ the PRs below (automated security fixes are on, so a fixable alert has a PR).
 
 **Dependabot PRs.** Open PRs by `dependabot[bot]`
 (`gh api "repos/<r>/pulls?state=open&per_page=100"`). For each: age, and the verdict
-from the `dependency-review` comment (`issues/<n>/comments`, the line starting
+from the Dependabot review comment (Proofmark's `dependabot` skill) (`issues/<n>/comments`, the line starting
 `**Verdict:**`: SAFE TO MERGE, HOLD: TOO NEW, DO NOT MERGE or NEEDS HUMAN REVIEW). It's
 a security update when that comment's Impact table lists an advisory; don't guess from
 the PR body, whose release notes mention "security" all the time. No verdict after a

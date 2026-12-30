@@ -31,12 +31,10 @@ open source).
 
 ## Ideas adapted
 
-- `plugins/dependency-review`: the shape of the review (work out what the diff really
-  changes, classify each advisory's reachability with evidence, vet every introduced
-  version's supply chain, fixed verdict rules) follows a Dependabot security-update
-  review prompt that a colleague of Matt's wrote for their employer's services and
-  Matt shared as an example. Rewritten and generalised here; the employer-specific
-  repos, registries and commands were dropped.
+- `dependency-review` (now Proofmark's `dependabot` skill, in mtblck/proofmark,
+  whose THIRD_PARTY_NOTICES.md carries the credit): the shape of the review
+  follows a Dependabot security-update review prompt that a colleague of Matt's
+  wrote for their employer's services and Matt shared as an example.
 
 - `proofmark` (formerly `pr-review`) now lives in its own repo, mtblck/proofmark
   (MIT, Matt's own), pinned by sha; its THIRD_PARTY_NOTICES.md carries the

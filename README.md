@@ -9,8 +9,7 @@ plugins are installed as `<plugin>@mtblck`.
 
 | Plugin | Skills | Source |
 | --- | --- | --- |
-| `proofmark` | Proofmark (formerly `pr-review`). `review`: PR review that works out the project type and runs only the areas the PR needs (correctness, tests and docs, code quality and architecture, security, privacy, accessibility, UI and UX, performance), checks public and private APIs and packages for breaking changes, publishing and testability, checks Godot games for what goes wrong on screen, in sound and in play, flags files that keep growing past a size limit, every finding verified, graded 🔴 critical, 🟡 warning or 🔵 nitpick, untested new code from CI coverage, optional inline comments plus one summary comment that updates on each push, run by a hook before a session marks its own PR ready; `eval`: replays past PRs with known problems to score the review's recall and noise; `lessons`: proposes `REVIEW.md` rules from dismissed findings and bugs that got through; `audit`: full project health check with a grade per area, covering tests, docs, dependencies and dead code too, plus hotspots and the trend since the last audit; `architecture`, `security`, `privacy`, `accessibility` (WCAG 2.2 AA), `ux` and `performance` audits. Lives in [mtblck/proofmark](https://github.com/mtblck/proofmark), pinned by sha | Matt (from `mtblck/boards`) |
-| `dependency-review` | `dependabot`: Dependabot PR review: real diff, advisory reachability, supply-chain vetting, one verdict comment | Matt |
+| `proofmark` | Proofmark (formerly `pr-review`). `review`: PR review that works out the project type and runs only the areas the PR needs (correctness, tests and docs, code quality and architecture, security, privacy, accessibility, UI and UX, performance), checks public and private APIs and packages for breaking changes, publishing and testability, checks Godot games for what goes wrong on screen, in sound and in play, flags files that keep growing past a size limit, every finding verified, graded 🔴 critical, 🟡 warning or 🔵 nitpick, untested new code from CI coverage, optional inline comments plus one summary comment that updates on each push, run by a hook before a session marks its own PR ready; `eval`: replays past PRs with known problems to score the review's recall and noise; `lessons`: proposes `REVIEW.md` rules from dismissed findings and bugs that got through; `audit`: full project health check with a grade per area, covering tests, docs, dependencies and dead code too, plus hotspots and the trend since the last audit; `architecture`, `security`, `privacy`, `accessibility` (WCAG 2.2 AA), `ux` and `performance` audits; `dependabot` (formerly the `dependency-review` plugin): Dependabot PR review with the real diff, advisory reachability, supply-chain vetting and one verdict comment. Lives in [mtblck/proofmark](https://github.com/mtblck/proofmark), pinned by sha | Matt (from `mtblck/boards`) |
 | `repo-setup` | `repo-setup`: the baseline every repo gets: CI with coverage report, Dependabot, changelog, ADR template, bundle-size and Lighthouse checks, Claude workflows (review, Dependabot review, docs drift check, `@claude`), security settings | Matt |
 | `maintenance` | `release`: changelog and GitHub release from merged PRs; `docs-check`: README, docs, ADRs and privacy page against the code (also as a monthly drift issue); `adr`: decision records; `health-check`: weekly summary of alerts, red CI, skipped reviews, stale PRs and baseline drift across the repos; `test-gaps`: riskiest untested code, then tests for it | Matt |
 | `front-door` | `readme`: writes, rewrites or reviews a README as the repo's landing page (name and tagline, live badges, nav row, demo, quick start, proof, limits, signs of maintenance), from guidelines drawn from 49 widely used open-source READMEs and a fill-in template; a zero-dependency checker flags broken links and images, commands that don't exist, missing alt text, badge clutter and unproven adjectives; after Claude commits, a hook flags changes the README doesn't reflect yet, and `sync` mode fixes those lines; `audit` mode grades an existing README A to F and checks it against the whole repo as it is now (package name, badges, runtime versions, license, paths, flags), with the fixes as a patch. `media`: makes the README's hero image and a looping GIF per feature, recorded from the running app or drawn as animated explainers. `repo-page`: reviews and fixes the About text, website, topics, social preview, releases, community files and npm, PyPI or crates.io page so they match the README. `community-files`: writes or reviews CONTRIBUTING, SECURITY, the code of conduct, issue forms and the PR template from the repo's own facts, and flags AI agent workflows anyone can start from an issue. Lives in [mtblck/front-door](https://github.com/mtblck/front-door), pinned by sha | Matt |
@@ -54,7 +53,6 @@ Once, for every project:
 ```
 /plugin marketplace add mtblck/claude-marketplace
 /plugin install proofmark@mtblck
-/plugin install dependency-review@mtblck
 /plugin install maintenance@mtblck
 /plugin install side-projects@mtblck
 /plugin install superpowers@mtblck
@@ -77,7 +75,6 @@ template is [`plugins/repo-setup/skills/repo-setup/templates/settings.json`](plu
   },
   "enabledPlugins": {
     "proofmark@mtblck": true,
-    "dependency-review@mtblck": true,
     "maintenance@mtblck": true,
     "repo-setup@mtblck": true,
     "side-projects@mtblck": true,
@@ -128,7 +125,7 @@ Full workflows to copy into a repo's `.github/workflows/`:
   gzipped bundle sizes and runs Lighthouse CI on a local production server, then
   writes the job summary and the `perf` artifact. Reports, never fails a PR.
 - [`claude-dependabot.yml`](plugins/repo-setup/skills/repo-setup/templates/claude-dependabot.yml):
-  reviews every Dependabot PR with `dependency-review` and posts (then updates) one
+  reviews every Dependabot PR with `/proofmark:dependabot` and posts (then updates) one
   verdict comment. Never merges or installs anything. Needs the token as a
   Dependabot secret too.
 - [`claude-docs-check.yml`](plugins/repo-setup/skills/repo-setup/templates/claude-docs-check.yml):
