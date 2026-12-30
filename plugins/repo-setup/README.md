@@ -6,7 +6,7 @@ Dependabot config with a cooldown, a changelog kept current by a workflow plus a
 weekly release draft, GitHub security settings, bundle-size and Lighthouse
 measurements on PRs for web apps, the Claude review, Dependabot
 review, monthly docs drift check and `@claude` workflows (which load
-`proofmark`, `dependency-review` and `maintenance` from this marketplace), an ADR
+`proofmark` and `maintenance` from this marketplace), an ADR
 template in `docs/adr/`, license, and the extra community files and
 prompt-injection guards for public repos.
 

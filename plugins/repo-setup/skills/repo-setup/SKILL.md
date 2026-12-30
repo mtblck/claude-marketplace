@@ -39,13 +39,16 @@ first commit, if the repo is empty).
    now (`/maintenance:adr`).
 4. **`.claude/settings.json`** from `templates/settings.json`: registers this
    marketplace (`mtblck/claude-marketplace`) and enables `proofmark`,
-   `dependency-review`, `maintenance`, `repo-setup` and `superpowers`, so anyone opening the repo in Claude Code
+   `maintenance`, `repo-setup` and `superpowers`, so anyone opening the repo in Claude Code
    is offered the shared skills, and the GitHub Action can load them. In a repo that
    already enables `pr-review@mtblck` (Proofmark's old name), replace it with
    `proofmark@mtblck`, never both, here and in the `plugins:` lines of the Claude
    workflows, and change `/pr-review:` to `/proofmark:` in `CLAUDE.md` and `REVIEW.md`.
-   Drop `side-projects@mtblck` if a repo still enables it: that plugin was
-   removed, and its skills are Matt's claude.ai skills.
+   Likewise drop `dependency-review@mtblck` (now Proofmark's `dependabot` skill)
+   from settings and the `plugins:` lines, and in `claude-dependabot.yml` load
+   `proofmark@mtblck` and run `/proofmark:dependabot`. Drop `side-projects@mtblck`
+   too if a repo still enables it: that plugin was removed, and its skills are
+   Matt's claude.ai skills.
 5. **CI**: `.github/workflows/ci.yml` from `templates/ci.yml`. Contract: a
    committed lockfile, `npm ci --ignore-scripts`, then `lint`, `test` and `build`
    when they exist. Drop the `e2e` job if there's no `npm run verify` (a
@@ -61,7 +64,7 @@ first commit, if the repo is empty).
    groups and held majors; add the cooldown.
 7. **Claude workflows** from `templates/`: `claude-review.yml` (runs the shared
    `proofmark` review when a PR is opened as non-draft or marked ready),
-   `claude-dependabot.yml` (runs `dependency-review` on every Dependabot PR and
+   `claude-dependabot.yml` (runs `/proofmark:dependabot` on every Dependabot PR and
    posts one verdict comment), `claude-docs-check.yml` (monthly `docs-check` from
    `maintenance`, keeping one open issue listing docs drift; never edits docs) and
    `claude.yml` (`@claude` on demand). All load
