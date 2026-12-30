@@ -46,9 +46,10 @@ first commit, if the repo is empty).
    workflows, and change `/pr-review:` to `/proofmark:` in `CLAUDE.md` and `REVIEW.md`.
    Likewise drop `dependency-review@mtblck` (now Proofmark's `dependabot` skill)
    from settings and the `plugins:` lines, and in `claude-dependabot.yml` load
-   `proofmark@mtblck` and run `/proofmark:dependabot`. Drop `side-projects@mtblck`
-   too if a repo still enables it: that plugin was removed, and its skills are
-   Matt's claude.ai skills.
+   `proofmark@mtblck` and run `/proofmark:dependabot`. A `claude-dependabot.yml`
+   with a single job that posts its own comment is an older copy: replace it with
+   the template's two jobs. Drop `side-projects@mtblck` too if a repo still
+   enables it: that plugin was removed, and its skills are Matt's claude.ai skills.
 5. **CI**: `.github/workflows/ci.yml` from `templates/ci.yml`. Contract: a
    committed lockfile, `npm ci --ignore-scripts`, then `lint`, `test` and `build`
    when they exist. Drop the `e2e` job if there's no `npm run verify` (a
@@ -64,8 +65,8 @@ first commit, if the repo is empty).
    groups and held majors; add the cooldown.
 7. **Claude workflows** from `templates/`: `claude-review.yml` (runs the shared
    `proofmark` review when a PR is opened as non-draft or marked ready),
-   `claude-dependabot.yml` (runs `/proofmark:dependabot` on every Dependabot PR and
-   posts one verdict comment), `claude-docs-check.yml` (monthly `docs-check` from
+   `claude-dependabot.yml` (runs `/proofmark:dependabot` on every Dependabot PR with a
+   read-only token, then a second job without Claude posts its one verdict comment), `claude-docs-check.yml` (monthly `docs-check` from
    `maintenance`, keeping one open issue listing docs drift; never edits docs) and
    `claude.yml` (`@claude` on demand). All load
    their skills from the marketplace, so a PR can't change its own review and

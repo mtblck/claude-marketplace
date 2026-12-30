@@ -122,8 +122,8 @@ Full workflows to copy into a repo's `.github/workflows/`:
   gzipped bundle sizes and runs Lighthouse CI on a local production server, then
   writes the job summary and the `perf` artifact. Reports, never fails a PR.
 - [`claude-dependabot.yml`](plugins/repo-setup/skills/repo-setup/templates/claude-dependabot.yml):
-  reviews every Dependabot PR with `/proofmark:dependabot` and posts (then updates) one
-  verdict comment. Never merges or installs anything. Needs the token as a
+  reviews every Dependabot PR with `/proofmark:dependabot` on a read-only token, then a
+  second job without Claude posts (then updates) one verdict comment. Never merges or installs anything. Needs the token as a
   Dependabot secret too.
 - [`claude-docs-check.yml`](plugins/repo-setup/skills/repo-setup/templates/claude-docs-check.yml):
   once a month (or by hand), runs `maintenance:docs-check` on the default branch
