@@ -55,3 +55,6 @@ open source).
   the Reelwright name, logos and `brand/` are not licensed), pinned by sha. It
   uses Remotion (free for individuals and companies of up to 3 people) and the
   Kokoro voice (Apache-2.0), both downloaded at first run, not redistributed.
+
+- `linewash` now lives in its own repo, mtblck/linewash (MIT, Matt's own),
+  pinned by sha.

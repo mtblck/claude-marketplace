@@ -13,7 +13,7 @@
       "source": {
         "source": "github",
         "repo": "mtblck/proofmark",
-        "sha": "174dc921c0b788eb31748325b1a6662b1c874a55"
+        "sha": "3fa1a7f616c0e10ccea457abe9360f4273357bcf"
       },
       "description": "Proofmark (formerly pr-review): verified, graded PR review that picks the areas each PR needs (code quality and architecture by project type, security, privacy, accessibility, UI and UX, performance), checks public and private APIs and packages for breaking changes, publishing and testability, checks Godot games for what goes wrong on screen, in sound and in play, and holds file size limits, a Dependabot review (formerly the dependency-review plugin: advisory reachability with evidence and supply-chain vetting of every new version, one verdict comment, never installing what it vets), plus an eval that scores the review on past PRs, lessons from dismissed and missed findings, a full project audit (with hotspots and a trend) and one audit per area. Used by the Claude review and Dependabot review GitHub Actions, and run by a hook before a Claude session marks its own PR ready. From its own repo (MIT, mtblck/proofmark).",
       "category": "development"
@@ -68,8 +68,12 @@
     },
     {
       "name": "linewash",
-      "source": "./plugins/linewash",
-      "description": "Spot illustrations for empty states, error pages, onboarding and success screens: one bold ink line, pale two-tone washes, a backdrop circle, floating accents, dashed ground lines.",
+      "source": {
+        "source": "github",
+        "repo": "mtblck/linewash",
+        "sha": "b9630ee21e5c796af443cbf58720766832c4c7e4"
+      },
+      "description": "Spot illustrations for empty states, error pages, onboarding and success screens: one bold ink line, pale two-tone washes, a backdrop circle, floating accents, dashed ground lines, from its own repo (MIT, mtblck/linewash).",
       "category": "design"
     },
     {
