@@ -74,8 +74,12 @@
     },
     {
       "name": "linewash",
-      "source": "./plugins/linewash",
-      "description": "Spot illustrations for empty states, error pages, onboarding and success screens: one bold ink line, pale two-tone washes, a backdrop circle, floating accents, dashed ground lines.",
+      "source": {
+        "source": "github",
+        "repo": "mtblck/linewash",
+        "sha": "b9630ee21e5c796af443cbf58720766832c4c7e4"
+      },
+      "description": "Spot illustrations for empty states, error pages, onboarding and success screens: one bold ink line, pale two-tone washes, a backdrop circle, floating accents, dashed ground lines, from its own repo (MIT, mtblck/linewash).",
       "category": "design"
     },
     {
