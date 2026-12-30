@@ -41,12 +41,6 @@
       "category": "productivity"
     },
     {
-      "name": "side-projects",
-      "source": "./plugins/side-projects",
-      "description": "new-project, portfolio-tool and project-tickets: Matt's side-project workflow.",
-      "category": "productivity"
-    },
-    {
       "name": "crawlspace",
       "source": {
         "source": "github",

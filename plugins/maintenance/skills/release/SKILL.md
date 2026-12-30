@@ -72,7 +72,7 @@ that will change. Wait for his go.
 2. After the merge, tag the merge commit and publish:
    `gh api repos/<o>/<r>/releases -f tag_name=<tag> -f target_commitish=<sha> -f name=<tag> -F body=@<notes file>`
    (add `-F prerelease=true` for pre-1.0 desktop builds if the repo marks them so).
-3. If the repo has Boards tickets (`project-tickets` skill), mention the release on the
+3. If the repo has Boards tickets (`project-tickets` skill; Boards is in `mtblck/dashboard`), mention the release on the
    tickets it closes.
 
 Report the release URL and what's still manual (e.g. an npm stage approval).

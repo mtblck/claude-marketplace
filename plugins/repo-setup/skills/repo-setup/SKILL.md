@@ -5,8 +5,8 @@ description: Use when setting up a new or empty repo for Matt, or bringing an ex
 
 # Repo setup baseline
 
-The files every one of Matt's repos gets, whatever it is. `new-project` (in the
-`side-projects` plugin) decides the shape of a new project and then uses this
+The files every one of Matt's repos gets, whatever it is. `new-project` (one of
+Matt's claude.ai skills) decides the shape of a new project and then uses this
 for the repo itself; use this directly when a repo already exists and only needs
 bringing up to the baseline. Templates are in `templates/` next to this file.
 
@@ -33,13 +33,13 @@ first commit, if the repo is empty).
    numbers rather than adjectives.
 3. **`docs/overview.md`** (plus `research.md` if research came first). Boards
    reads `docs/` directly; frontmatter `order:` and `public:` per `CONVENTIONS.md`
-   in `mtblck/boards`. Plus `docs/adr/0000-template.md` from
+   in `mtblck/dashboard` (formerly `mtblck/boards`). Plus `docs/adr/0000-template.md` from
    `templates/docs/adr/` (decision records; private to Boards by default), and an
    ADR for each load-bearing decision already made, if Matt wants them written
    now (`/maintenance:adr`).
 4. **`.claude/settings.json`** from `templates/settings.json`: registers this
    marketplace (`mtblck/claude-marketplace`) and enables `proofmark`,
-   `maintenance`, `repo-setup`, `side-projects` and `superpowers`, so anyone opening the repo in Claude Code
+   `maintenance`, `repo-setup` and `superpowers`, so anyone opening the repo in Claude Code
    is offered the shared skills, and the GitHub Action can load them. In a repo that
    already enables `pr-review@mtblck` (Proofmark's old name), replace it with
    `proofmark@mtblck`, never both, here and in the `plugins:` lines of the Claude
@@ -48,7 +48,8 @@ first commit, if the repo is empty).
    from settings and the `plugins:` lines, and in `claude-dependabot.yml` load
    `proofmark@mtblck` and run `/proofmark:dependabot`. A `claude-dependabot.yml`
    with a single job that posts its own comment is an older copy: replace it with
-   the template's two jobs.
+   the template's two jobs. Drop `side-projects@mtblck` too if a repo still
+   enables it: that plugin was removed, and its skills are Matt's claude.ai skills.
 5. **CI**: `.github/workflows/ci.yml` from `templates/ci.yml`. Contract: a
    committed lockfile, `npm ci --ignore-scripts`, then `lint`, `test` and `build`
    when they exist. Drop the `e2e` job if there's no `npm run verify` (a
