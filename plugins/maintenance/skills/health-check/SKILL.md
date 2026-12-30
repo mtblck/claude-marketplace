@@ -19,7 +19,7 @@ Rules:
 ## 0. Repos and access
 
 Default list: `mtblck/collated`, `mtblck/isogram`, `mtblck/mb-portfolio`,
-`mtblck/boards`, `mtblck/inlaytrace`, `mtblck/botcollector`, `mtblck/retrocr`,
+`mtblck/dashboard`, `mtblck/inlaytrace`, `mtblck/botcollector`, `mtblck/retrocr`,
 `mtblck/prompted`. Arguments replace it.
 
 In Claude's cloud sandbox each repo needs `add_repo` with `access: "push"` before
@@ -114,7 +114,7 @@ rather than four lines.
 ```
 Repo health, <YYYY-MM-DD>: <n> things need attention in <m> repos.
 
-1. 🔴 boards: CI on main red for 3 days (lint). <run link>
+1. 🔴 dashboard: CI on main red for 3 days (lint). <run link>
 2. 🔴 isogram: Claude review skipped, CLAUDE_CODE_OAUTH_TOKEN missing (Actions). <run link>
 3. 🟡 retrocr: 6 Dependabot PRs say NEEDS HUMAN REVIEW (4 majors), oldest 2 days. <links>
 ...

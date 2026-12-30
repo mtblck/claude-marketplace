@@ -33,7 +33,7 @@ first commit, if the repo is empty).
    numbers rather than adjectives.
 3. **`docs/overview.md`** (plus `research.md` if research came first). Boards
    reads `docs/` directly; frontmatter `order:` and `public:` per `CONVENTIONS.md`
-   in `mtblck/boards`. Plus `docs/adr/0000-template.md` from
+   in `mtblck/dashboard` (formerly `mtblck/boards`). Plus `docs/adr/0000-template.md` from
    `templates/docs/adr/` (decision records; private to Boards by default), and an
    ADR for each load-bearing decision already made, if Matt wants them written
    now (`/maintenance:adr`).
