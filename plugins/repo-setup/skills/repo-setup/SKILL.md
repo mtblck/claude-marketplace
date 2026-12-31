@@ -1,6 +1,6 @@
 ---
 name: repo-setup
-description: Use when setting up a new or empty repo for Matt, or bringing an existing repo up to his baseline - CLAUDE.md, README, docs/, CI, Dependabot config, changelog, Claude review, Dependabot review and @claude workflows, GitHub security settings, the shared plugin marketplace, license and public-repo guards.
+description: Use when setting up a new or empty repo for Matt, or bringing an existing repo up to his baseline - CLAUDE.md, README, docs/, CI, Dependabot config, changelog, Dependabot review and @claude workflows, GitHub security settings, the shared plugin marketplace, license and public-repo guards.
 ---
 
 # Repo setup baseline
@@ -63,16 +63,14 @@ first commit, if the repo is empty).
    block per lockfile and ecosystem, minor and patch grouped weekly, majors alone,
    a 3-day cooldown (7 for majors), Actions monthly. Keep an existing file's
    groups and held majors; add the cooldown.
-7. **Claude workflows** from `templates/`: `claude-review.yml` (runs the shared
-   `proofmark` review when a PR is opened as non-draft or marked ready),
-   `claude-dependabot.yml` (runs `/proofmark:dependabot` on every Dependabot PR with a
+7. **Claude workflows** from `templates/`: `claude-dependabot.yml` (runs `/proofmark:dependabot` on every Dependabot PR with a
    read-only token, then a second job without Claude posts its one verdict comment), `claude-docs-check.yml` (monthly `docs-check` from
    `maintenance`, keeping one open issue listing docs drift; never edits docs) and
    `claude.yml` (`@claude` on demand). All load
-   their skills from the marketplace, so a PR can't change its own review and
+   their skills from the marketplace, so a PR can't change its own review, and
    there is no per-repo copy to keep in step. Skip `claude-dependabot.yml` only
    if the repo has no dependencies at all. With them goes
-   `.claude/hooks/ci-bash-guard.py` from `templates/ci-bash-guard.py`: the review,
+   `.claude/hooks/ci-bash-guard.py` from `templates/ci-bash-guard.py`: the
    Dependabot and release workflows load it as a hook, and refuse every Bash, Read,
    Grep, Glob, Edit and Write call until it is on the default branch, so add it in the same PR as
    the workflows.
@@ -80,7 +78,7 @@ first commit, if the repo is empty).
    `templates/perf.yml` and `.github/scripts/perf.mjs` from `templates/perf.mjs`.
    On each PR it builds base and head, compares gzipped bundle sizes and runs
    Lighthouse CI (3 runs, mobile) against a local production server, then uploads
-   the `perf` artifact that the Claude review's performance angle reads. Set
+   the `perf` artifact (a local `/proofmark:review --perf <file>` can read it). Set
    `PAGES` to the app's main public routes (no auth), `START_COMMAND` if it isn't
    `vite preview` or `next start`, and any public build env the app needs. It
    measures a local build, not the Vercel preview: previews sit behind Deployment
@@ -128,9 +126,9 @@ test runs. No paid service and no secrets.
   `Upload coverage` steps as the template.
 - **What CI does:** `coverage-report.mjs` puts whole-repo and changed-line coverage
   in the job summary and writes `coverage/diff-coverage.json`; both are uploaded as
-  the `coverage` artifact (14 days). The Claude review waits for that run, downloads
-  the artifact and reports uncovered new functions and branches as 🟡 findings.
-  Changed source files with no coverage data at all are listed by name.
+  the `coverage` artifact (14 days). Download it and pass the folder to
+  `/proofmark:review --coverage <dir>` to have uncovered new functions and branches
+  reported as 🟡 findings.
 - **Thresholds, opt in per repo:** none at first. Once the number is steady, set the
   repository variable `COVERAGE_MIN` (whole-repo line %) and/or `DIFF_COVERAGE_MIN`
   (changed-line %) under Settings → Secrets and variables → Actions → Variables; CI

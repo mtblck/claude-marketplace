@@ -2,7 +2,7 @@
 // Coverage report for CI, from the repo-setup baseline (mtblck/claude-marketplace).
 // Reads an lcov file (Vitest, Jest, cargo llvm-cov and pytest-cov all write one),
 // writes the whole-repo totals and, on a PR, coverage of the changed lines only to
-// the job summary and to coverage/diff-coverage.json, which the Claude review reads.
+// the job summary and to coverage/diff-coverage.json, which the Proofmark review reads.
 // Report only, unless the repo sets the COVERAGE_MIN / DIFF_COVERAGE_MIN variables
 // (a line percentage): then it fails when coverage is below them.
 // No dependencies; needs Node 18+ and the PR merge commit's base parent (fetch-depth: 2).

@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Write is for the release branch, its PR and the draft release. The PR is opened
-    # with the Claude app's token (not GITHUB_TOKEN), so CI and the Claude review run on it.
+    # with the Claude app's token (not GITHUB_TOKEN), so CI runs on it.
     permissions:
       contents: write
       pull-requests: write
