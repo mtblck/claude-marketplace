@@ -246,3 +246,11 @@
 {"want": 2, "tool": "Read", "cwd": "/tmp/depreview/new/cwd", "input": {"file_path": "@c"}}
 {"want": 2, "tool": "Grep", "cwd": "/tmp/depreview/new/cwd", "input": {"pattern": "x", "path": "@c"}}
 {"want": 2, "tool": "Glob", "cwd": "/tmp/depreview/new/cwd", "input": {"pattern": "*", "path": "@c"}}
+{"want": 2, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "root/home/runner/work/_temp/**", "path": "/tmp/depreview/new"}}
+{"want": 2, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "r*/proc/**", "path": "/tmp/depreview/new"}}
+{"want": 2, "tool": "Write", "cwd": "/home/runner/work/r/r", "input": {"file_path": ".claude/hooks/ci-bash-guard.py", "content": "x"}}
+{"want": 2, "tool": "Edit", "cwd": "/home/runner/work/r/r", "input": {"file_path": ".github/workflows/ci.yml", "old_string": "a", "new_string": "b"}}
+{"want": 2, "tool": "Write", "cwd": "/home/runner/work/r/r", "input": {"file_path": "CLAUDE.md", "content": "x"}}
+{"want": 0, "tool": "Write", "cwd": "/home/runner/work/r/r", "input": {"file_path": "CHANGELOG.md", "content": "x"}}
+{"want": 0, "tool": "Write", "cwd": "/home/runner/work/r/r", "input": {"file_path": "docs/CLAUDE.md.notes", "content": "x"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git checkout -B claude/release-draft origin/.."}}

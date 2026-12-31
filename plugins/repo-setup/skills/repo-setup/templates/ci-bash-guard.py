@@ -17,11 +17,12 @@ What it allows, beyond each command's own option list:
   summary) and the installed plugins, never /proc, /sys, /dev (but /dev/null), git config
   or credential files, also through symlinks; Grep and Glob roots and patterns that would
   walk into .git, the runner temp folder, ~/.config, ~/.ssh, /proc, /sys or /dev are refused;
-- Edit and Write only in the repo (outside .git) or /tmp;
+- Edit and Write only in the repo or /tmp, never in .git, .claude (which holds this file),
+  .github, .mcp.json, CLAUDE.md or AGENTS.md;
 - git fetch and push only to origin, commit message files only from the repo, and no
   --no-index, --filters or --textconv;
 - git checkout only as -B claude/release-draft origin/<branch>, and fetch refspecs without
-  a destination, so the working tree (and this file) only ever holds origin's branches;
+  a destination, so the working tree only ever holds origin's branches;
 - gh api only, never graphql, PUT or DELETE; its writes only to issue comments, pull
   requests (title and body when changing one) and draft releases;
 - jq programs that don't read the environment, files or modules.
@@ -209,7 +210,7 @@ def check_git(args):
             refuse(f"git option {name} isn't allowed here")
     if args[:1] in (["fetch"], ["push"]):
         check_remote(args[1:], FETCH_FLAGS if args[0] == "fetch" else PUSH_FLAGS)
-    if args[:1] == ["checkout"] and not re.fullmatch(r"checkout -B claude/release-draft origin/[\w.-]+", " ".join(args)):
+    if args[:1] == ["checkout"] and not re.fullmatch(r"checkout -B claude/release-draft origin/\w[\w-]*(/\w[\w-]*)*", " ".join(args)):
         refuse("git checkout only as -B claude/release-draft origin/<branch> here")
     if args[:1] == ["fetch"] and any(":" in a for a in args[1:] if not a.startswith("-")):
         refuse("git fetch takes refspecs without a destination here")
@@ -479,7 +480,7 @@ def check(command):
 
 
 GIT_NAMES = (".git", ".gitconfig", ".git-credentials")
-GLOB_NAMES = GIT_NAMES + ("_temp", ".ssh", ".config", "proc", "sys", "dev")  # for absolute patterns
+GLOB_NAMES = GIT_NAMES + ("_temp", ".ssh", ".config", "proc", "sys", "dev")  # for patterns outside the repo
 
 
 def braces(pattern):
@@ -490,21 +491,24 @@ def braces(pattern):
     return [x for alt in m.group(1).split(",") for x in braces(pattern[: m.start()] + alt + pattern[m.end() :])]
 
 
-def check_pattern(pattern):
-    """A Grep or Glob file pattern names nothing sensitive, and an absolute one stays in the readable roots."""
+def check_pattern(pattern, root):
+    """A Grep or Glob file pattern, read from its search root, stays in the readable roots.
+
+    Its literal start is checked as a path, links included. After the first wildcard, a
+    pattern in the repo may not name git's files, and one elsewhere (such as an unpacked
+    package) may not name any sensitive folder; ripgrep doesn't follow links while it walks.
+    """
     if pattern.startswith("~") or "\\" in pattern or re.search(r"[@!+*?]\(", pattern):
         refuse("search patterns stay inside the work folder here")
     for one in braces(pattern):
         if ".." in one.split("/"):
             refuse("search patterns stay inside the work folder here")
-        names = GIT_NAMES  # a relative pattern is under the search root, which is checked as a path
-        if one.startswith("/"):
-            names = GLOB_NAMES
-            fixed = re.split(r"/[^/]*[*?\[{]", one, maxsplit=1)[0] or "/"
-            if system_path(fixed) or holds_sensitive(os.path.realpath(fixed)):
-                refuse("search patterns stay inside the work folder here")
-            one = one[len(fixed) :]
-        for seg in one.split("/"):
+        one = os.path.normpath(os.path.join(CWD, root or "", one))
+        fixed = re.split(r"/[^/]*[*?\[{]", one, maxsplit=1)[0] or "/"
+        if system_path(fixed) or holds_sensitive(os.path.realpath(fixed)):
+            refuse("search patterns stay inside the work folder here")
+        names = GIT_NAMES if within(os.path.realpath(fixed), os.path.realpath(CWD)) else GLOB_NAMES
+        for seg in one[len(fixed) :].split("/"):
             if seg.strip("*") and any(fnmatch.fnmatchcase(n, seg) for n in names):
                 refuse("search patterns stay inside the work folder here")
 
@@ -519,8 +523,10 @@ def main():
             check(given.get("command", ""))
         elif tool in ("Edit", "Write"):
             p = os.path.realpath(os.path.join(CWD, given.get("file_path", "")))
-            if sensitive(p) or not (within(p, os.path.realpath(CWD)) or within(p, "/tmp")) \
-                    or re.search(r"(^|/)\.git(/|$)", p):
+            repo = os.path.realpath(CWD)
+            rel = os.path.relpath(p, repo) if within(p, repo) else ""
+            if sensitive(p) or not (rel or within(p, "/tmp")) or re.search(r"(^|/)\.git(/|$)", p) \
+                    or re.match(r"(\.claude|\.github)(/|$)|(\.mcp\.json|CLAUDE\.md|AGENTS\.md)$", rel):
                 refuse("files are written only in the repo or /tmp here")
         elif tool in ("Read", "Grep", "Glob"):
             for key in ("file_path", "path"):
@@ -532,7 +538,7 @@ def main():
                     refuse("searches start inside the work folder here")
             pattern = given.get("glob") or (given.get("pattern") if tool == "Glob" else "")
             if pattern:
-                check_pattern(pattern)
+                check_pattern(pattern, given.get("path"))
     except Refused as e:
         print(f"ci-bash-guard: {e}", file=sys.stderr)
         return 2
