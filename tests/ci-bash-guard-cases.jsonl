@@ -97,7 +97,7 @@
 {"want": 0, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api -X PATCH repos/o/r/issues/comments/123 -F body=@/tmp/x.md"}}
 {"want": 0, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api repos/o/r/pulls/5 --jq '.merged'"}}
 {"want": 0, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git commit -F .release-notes.md"}}
-{"want": 0, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git fetch --no-tags origin +refs/pull/12/head:refs/remotes/pr/head"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git fetch --no-tags origin +refs/pull/12/head:refs/remotes/pr/head"}}
 {"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git commit -F.git/config"}}
 {"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git commit -t/etc/passwd"}}
 {"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git commit --templ=/etc/passwd"}}
@@ -212,7 +212,7 @@
 {"want": 2, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "/home/runner/work/\\_temp/**"}}
 {"want": 2, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "/home/runner/work/@(_temp)/**"}}
 {"want": 2, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "/tmp/depreview/new/r*/proc/**"}}
-{"want": 2, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "**/proc/self/environ"}}
+{"want": 0, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "**/proc/self/environ"}}
 {"want": 2, "tool": "Read", "cwd": "/home/runner/work/r/r", "input": {"file_path": "/home/runner/runners/2.0/.credentials"}}
 {"want": 2, "tool": "Read", "cwd": "/home/runner/work/r/r", "input": {"file_path": "/home/runner/.claude.json"}}
 {"want": 2, "tool": "Read", "cwd": "/home/runner/work/r/r", "input": {"file_path": ".git/modules/s/config"}}
@@ -223,3 +223,26 @@
 {"want": 0, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "src/**/*.{ts,tsx}"}}
 {"want": 0, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "**/*"}}
 {"want": 0, "tool": "Read", "cwd": "/home/runner/work/r/r", "input": {"file_path": "/home/runner/.claude/plugins/cache/proofmark/skills/review/areas.md"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api -X GET --verbose /home/runner/work/_temp/x.config --input /home/runner/work/_temp/x.config"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api -X GET --verbose /proc/self/environ --input /proc/self/environ"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git blame --contents=c=/tmp/depreview/new/pkg/e -- README.md"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "jq -R . @/tmp/depreview/new/pkg/e"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git checkout -B claude/release-draft FETCH_HEAD"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git checkout -B claude/release-draft origin/main -- .claude"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git checkout pr/head"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git fetch origin pull/3/head:refs/remotes/origin/x"}}
+{"want": 0, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git checkout -B claude/release-draft origin/main"}}
+{"want": 0, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git fetch origin main pull/12/head"}}
+{"want": 0, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api /repos/o/r/pulls/1"}}
+{"want": 2, "tool": "Grep", "cwd": "/home/runner/work/r/r", "input": {"pattern": "x", "path": "/tmp/depreview/new/pkg/e"}}
+{"want": 0, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "src/dev/**/*.ts"}}
+{"want": 0, "tool": "Grep", "cwd": "/home/runner/work/r/r", "input": {"pattern": "x", "glob": "**/sys/*.c"}}
+{"want": 0, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "**/.config/*.json"}}
+{"want": 2, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "/home/runner/.config/**"}}
+{"want": 2, "tool": "Bash", "cwd": "/tmp/depreview/new/cwd", "input": {"command": "gh api -X GET --verbose repos/o/r -F x=@@c"}}
+{"want": 2, "tool": "Bash", "cwd": "/tmp/depreview/new/cwd", "input": {"command": "gh api repos/o/r/issues/1/comments -F body=@a=b"}}
+{"want": 2, "tool": "Bash", "cwd": "/tmp/depreview/new/cwd", "input": {"command": "jq -R . @c"}}
+{"want": 2, "tool": "Bash", "cwd": "/tmp/depreview/new/cwd", "input": {"command": "git blame --contents=a=b -- README.md"}}
+{"want": 2, "tool": "Read", "cwd": "/tmp/depreview/new/cwd", "input": {"file_path": "@c"}}
+{"want": 2, "tool": "Grep", "cwd": "/tmp/depreview/new/cwd", "input": {"pattern": "x", "path": "@c"}}
+{"want": 2, "tool": "Glob", "cwd": "/tmp/depreview/new/cwd", "input": {"pattern": "*", "path": "@c"}}

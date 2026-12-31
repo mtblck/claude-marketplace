@@ -20,8 +20,10 @@ What it allows, beyond each command's own option list:
 - Edit and Write only in the repo (outside .git) or /tmp;
 - git fetch and push only to origin, commit message files only from the repo, and no
   --no-index, --filters or --textconv;
-- gh api only, never graphql, PUT or DELETE; its writes only to comments, the release pull
-  request (title and body when changing one) and draft releases;
+- git checkout only as -B claude/release-draft origin/<branch>, and fetch refspecs without
+  a destination, so the working tree (and this file) only ever holds origin's branches;
+- gh api only, never graphql, PUT or DELETE; its writes only to issue comments, pull
+  requests (title and body when changing one) and draft releases;
 - jq programs that don't read the environment, files or modules.
 Options are taken only in the spellings listed for each command; anything else is refused.
 """
@@ -124,7 +126,6 @@ def segments(tokens):
 ROOTS = ("/proc", "/sys", "/dev", "/home/runner/work/_temp", "/home/runner/.config", "/home/runner/.ssh")
 ALLOWED = ("/dev/null", "/home/runner/work/_temp/perf")  # the review workflow's perf summary
 NAMES = re.compile(r"(^|/)(\.git/(modules/.+/)?config|\.gitconfig|\.git-credentials)$")
-PATTERN_SEGMENTS = re.compile(r"(^|/)(_temp|\.ssh|\.config|\.git|\.gitconfig|\.git-credentials)(/|$)")
 
 
 def within(p, root):
@@ -159,8 +160,10 @@ def system_path(value):
     """True when a path in a word (also after = or : or @) leaves the readable roots, also through a symlink."""
     if "://" in value:
         return False  # a URL: each command's own check decides where it may go
-    for part in [value] + value.split("=")[1:] + value.split(":")[1:]:
-        part = part.lstrip("@")  # gh api -F field=@file
+    # The word itself, everything after each = or : in it (a flag's value, a field's value,
+    # a rev:path), and each of those with one @ taken off (gh api -F field=@file).
+    tails = [value] + [value[i + 1 :] for i, c in enumerate(value) if c in "=:"]
+    for part in tails + [t[1:] for t in tails if t.startswith("@")]:
         if not part:
             continue
         p = os.path.normpath(os.path.join(CWD, part))
@@ -206,6 +209,10 @@ def check_git(args):
             refuse(f"git option {name} isn't allowed here")
     if args[:1] in (["fetch"], ["push"]):
         check_remote(args[1:], FETCH_FLAGS if args[0] == "fetch" else PUSH_FLAGS)
+    if args[:1] == ["checkout"] and not re.fullmatch(r"checkout -B claude/release-draft origin/[\w.-]+", " ".join(args)):
+        refuse("git checkout only as -B claude/release-draft origin/<branch> here")
+    if args[:1] == ["fetch"] and any(":" in a for a in args[1:] if not a.startswith("-")):
+        refuse("git fetch takes refspecs without a destination here")
     if args[:1] == ["commit"]:
         for val in commit_files(args[1:]):
             inside = os.path.realpath(os.path.join(CWD, val)).startswith(os.path.realpath(CWD) + "/")
@@ -350,7 +357,7 @@ def check_jq(args):
 def check_gh(args):
     if args[:1] != ["api"]:
         refuse("only gh api is allowed here")
-    endpoints, fields, method, has_input, progs = gh_parts(args[1:])
+    endpoints, fields, method, has_input, progs, _ = gh_parts(args[1:])
     if method in ("PUT", "DELETE"):
         refuse("gh api PUT and DELETE aren't allowed here")
     writes = method in ("POST", "PATCH") or ((fields or has_input) and method != "GET")
@@ -396,12 +403,13 @@ GH_BOOL = ("--paginate", "--slurp", "-i", "--include", "--silent", "--verbose")
 
 
 def gh_parts(args):
-    """gh api's endpoints, (key, value) fields, method, whether --input is given, and --jq programs.
+    """gh api's endpoints, (key, value) fields, method, whether --input is given, --jq programs
+    and the endpoints' positions.
 
     Only the exact spellings listed are taken (a long value flag also as --name=value); any
     other option, such as a short cluster or an attached short value, is refused.
     """
-    endpoints, fields, method, has_input, progs, i = [], [], None, False, [], 0
+    endpoints, fields, method, has_input, progs, at, i = [], [], None, False, [], [], 0
     while i < len(args):
         a = args[i]
         if a in GH_BOOL:
@@ -409,6 +417,7 @@ def gh_parts(args):
             continue
         if not a.startswith("-"):
             endpoints.append(a)
+            at.append(i)
             i += 1
             continue
         name, eq, val = a.partition("=")
@@ -428,7 +437,7 @@ def gh_parts(args):
             progs.append(val)
         elif flag == "--input":
             has_input = True
-    return endpoints, fields, method, has_input, progs
+    return endpoints, fields, method, has_input, progs, at
 
 
 def check_mkdir(args):
@@ -462,14 +471,15 @@ def check(command):
             continue
         if seg[0] not in COMMANDS:
             refuse(f"{seg[0]} isn't a command this guard knows")
-        skip = gh_parts(seg[2:])[0] if seg[:2] == ["gh", "api"] else []
-        for a in seg[1:]:
-            if a not in skip and system_path(a):
+        skip = {i + 2 for i in gh_parts(seg[2:])[5]} if seg[:2] == ["gh", "api"] else set()
+        for i, a in enumerate(seg):
+            if i and i not in skip and system_path(a):
                 refuse("that path is outside the folders this job may read")
         CHECKS[seg[0]](seg[1:])
 
 
-GLOB_NAMES = ("_temp", ".ssh", ".config", ".git", ".gitconfig", ".git-credentials", "proc", "sys", "dev")
+GIT_NAMES = (".git", ".gitconfig", ".git-credentials")
+GLOB_NAMES = GIT_NAMES + ("_temp", ".ssh", ".config", "proc", "sys", "dev")  # for absolute patterns
 
 
 def braces(pattern):
@@ -487,13 +497,15 @@ def check_pattern(pattern):
     for one in braces(pattern):
         if ".." in one.split("/"):
             refuse("search patterns stay inside the work folder here")
+        names = GIT_NAMES  # a relative pattern is under the search root, which is checked as a path
         if one.startswith("/"):
+            names = GLOB_NAMES
             fixed = re.split(r"/[^/]*[*?\[{]", one, maxsplit=1)[0] or "/"
             if system_path(fixed) or holds_sensitive(os.path.realpath(fixed)):
                 refuse("search patterns stay inside the work folder here")
             one = one[len(fixed) :]
         for seg in one.split("/"):
-            if seg.strip("*") and any(fnmatch.fnmatchcase(n, seg) for n in GLOB_NAMES):
+            if seg.strip("*") and any(fnmatch.fnmatchcase(n, seg) for n in names):
                 refuse("search patterns stay inside the work folder here")
 
 

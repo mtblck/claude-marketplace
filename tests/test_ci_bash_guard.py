@@ -17,7 +17,9 @@ CASES = os.path.join(HERE, "ci-bash-guard-cases.jsonl")
 def make_fixtures():
     """Symlinks under the dependency review folder that point at sensitive places."""
     os.makedirs("/tmp/depreview/new/pkg", exist_ok=True)
-    for link, target in (("/tmp/depreview/new/pkg/e", "/proc/self/environ"), ("/tmp/depreview/new/root", "/")):
+    os.makedirs("/tmp/depreview/new/cwd", exist_ok=True)
+    for link, target in (("/tmp/depreview/new/pkg/e", "/proc/self/environ"), ("/tmp/depreview/new/root", "/"),
+                         ("/tmp/depreview/new/cwd/@c", "/proc/self/environ"), ("/tmp/depreview/new/cwd/a=b", "/proc/self/environ")):
         if not os.path.lexists(link):
             os.symlink(target, link)
 
