@@ -11,6 +11,17 @@ It reads the command the way bash does only for the plain subset Claude needs he
 words, single and double quotes, | || && ; and newlines, and 2>/dev/null. Anything
 bash would expand or treat specially (variables, substitutions, globs, braces with a
 comma or .., ~, backslashes, comments, redirections) is refused rather than guessed at.
+
+What it refuses, beyond each command's own option list:
+- reading the runner's secrets or the system's: /proc, /sys, /dev, the runner's temp
+  folder (except its perf/ folder, which the review reads), ~/.config, ~/.ssh and git
+  config or credential files, also through symlinks; Grep and Glob roots or patterns
+  that would walk into them or into .git;
+- git fetch and push to anything but origin, and commit message files from outside the repo;
+- gh subcommands other than api, gh api graphql, PUT and DELETE, merges, ref writes,
+  writes to repository settings, and release writes that aren't drafts;
+- jq programs that read the environment, files or modules.
+Options are taken only in the spellings listed for each command; anything else is refused.
 """
 
 import json
@@ -107,23 +118,27 @@ def segments(tokens):
     yield seg
 
 
+ROOTS = ("/proc", "/sys", "/dev", "/home/runner/work/_temp", "/home/runner/.config", "/home/runner/.ssh")
+ALLOWED = ("/dev/null", "/home/runner/work/_temp/perf")  # the review workflow's perf summary
+NAMES = (".git/config", ".gitconfig", ".git-credentials")
+PATTERN_SEGMENTS = re.compile(r"(^|/)(_temp|\.ssh|\.config|\.git|\.gitconfig|\.git-credentials)(/|$)")
+
+
+def within(p, root):
+    return p == root or p.startswith(root + "/")
+
+
 def sensitive(p):
     """A path, already absolute, that holds the runner's secrets or the system's."""
-    return bool(
-        re.match(r"/(proc|sys)(/|$)", p)
-        or (p.startswith("/dev/") and p != "/dev/null")
-        or re.search(r"(^|/)\.git/config$|(^|/)\.gitconfig$|(^|/)\.git-credentials$", p)
-        or re.match(r"/home/runner/(work/_temp(?!/perf(/|$))|\.config|\.ssh)(/|$)", p)
-    )
-
-
-SENSITIVE_ROOTS = ("/proc", "/sys", "/dev", "/home/runner/work/_temp", "/home/runner/.config", "/home/runner/.ssh")
+    if any(within(p, a) for a in ALLOWED):
+        return False
+    return any(within(p, r) for r in ROOTS) or any(p == n or p.endswith("/" + n) for n in NAMES)
 
 
 def holds_sensitive(p):
-    """A directory a search from would walk into a sensitive one (the review perf folder is fine)."""
+    """A directory that a search from would walk into a sensitive one, or a .git folder."""
     p = p.rstrip("/") or "/"
-    return p == "/" or any(r.startswith(p + "/") for r in SENSITIVE_ROOTS)
+    return p == "/" or any(r.startswith(p + "/") for r in ROOTS) or bool(re.search(r"(^|/)\.git(/|$)", p))
 
 
 def system_path(value):
@@ -165,7 +180,7 @@ def check_git(args):
         if name.startswith("--") and len(name) >= 4 and any(b.startswith(name) for b in GIT_BANNED):
             refuse(f"git option {name} isn't allowed here")
     if args[:1] in (["fetch"], ["push"]):
-        check_remote(args[1:])
+        check_remote(args[1:], FETCH_FLAGS if args[0] == "fetch" else PUSH_FLAGS)
     if args[:1] == ["commit"]:
         for val in commit_files(args[1:]):
             inside = os.path.realpath(os.path.join(CWD, val)).startswith(os.path.realpath(CWD) + "/")
@@ -173,25 +188,30 @@ def check_git(args):
                 refuse("git commit reads message files only from the repo")
 
 
-FETCH_VALUE_FLAGS = ("--depth", "--deepen", "--shallow-since", "--shallow-exclude", "-j", "--jobs",
-                     "--filter", "--refmap", "--negotiation-tip", "-o", "--server-option", "--push-option")
+FETCH_FLAGS = ("--no-tags", "--tags", "--prune", "--quiet", "-q", "--force", "-f", "--unshallow",
+               "--all", "--no-recurse-submodules")
+PUSH_FLAGS = ("--force", "-f", "--force-with-lease", "--set-upstream", "-u", "--quiet", "-q")
 
 
-def check_remote(args):
-    """git fetch and push name no remote but origin (the default when none is named)."""
-    i = 0
+def check_remote(args, allowed):
+    """git fetch and push take only the options listed and name no remote but origin."""
+    i, positional = 0, []
     while i < len(args):
         a = args[i]
-        if a.split("=", 1)[0].startswith("--rep"):
-            refuse("git fetch and push only talk to origin here")
-        if a in FETCH_VALUE_FLAGS:
+        if a in ("--depth", "--deepen") and i + 1 < len(args) and args[i + 1].isdigit():
             i += 2
             continue
-        if not a.startswith("-"):
-            if a != "origin":
-                refuse("git fetch and push only talk to origin here")
-            return
+        if a.startswith("-"):
+            if a not in allowed and not re.fullmatch(r"--(depth|deepen)=\d+|--force-with-lease=[\w./:+-]+", a):
+                refuse(f"git option {a} isn't allowed here")
+        else:
+            positional.append(a)
         i += 1
+    for a in positional:
+        if "://" in a or "::" in a or a.startswith(("/", ".", "~")) or re.match(r"[\w.-]+@[\w.-]+:", a):
+            refuse("git fetch and push only talk to origin here")
+    if positional and positional[0] != "origin":
+        refuse("git fetch and push only talk to origin here")
 
 
 def commit_files(args):
@@ -301,21 +321,22 @@ def check_jq(args):
 
 
 def check_gh(args):
-    for i, a in enumerate(args):
-        if a.split("=", 1)[0] == "--hostname" or "://" in a:
-            refuse("gh api talks only to GitHub's API here")
-        if a in ("-X", "--method") and i + 1 < len(args) and args[i + 1].upper() in ("PUT", "DELETE"):
-            refuse("gh api PUT and DELETE aren't allowed here")
-        if a.upper() in ("--METHOD=PUT", "--METHOD=DELETE", "-XPUT", "-XDELETE"):
-            refuse("gh api PUT and DELETE aren't allowed here")
-        if re.search(r"(^|/)(merge|merges|git/refs|git/tags)(/|$|\?)", a.split("?")[0]) and not a.startswith("-"):
-            refuse("gh api may not merge or write refs here")
-    endpoints, fields, method, has_input = gh_parts(args[1:] if args[:1] == ["api"] else args)
+    if args[:1] != ["api"]:
+        refuse("only gh api is allowed here")
+    endpoints, fields, method, has_input, progs = gh_parts(args[1:])
+    if method in ("PUT", "DELETE"):
+        refuse("gh api PUT and DELETE aren't allowed here")
     writes = method in ("POST", "PATCH") or ((fields or has_input) and method != "GET")
     for e in endpoints:
-        path = e.split("?", 1)[0].rstrip("/")
-        if path.lstrip("/") == "graphql":
+        path = e.split("?", 1)[0]
+        segments = [p for p in path.split("/") if p]
+        if "://" in e or "%" in path or any(p in (".", "..") for p in segments):
+            refuse("gh api endpoints are plain paths here")
+        path = "/".join(segments).lower()
+        if path == "graphql":
             refuse("gh api graphql isn't allowed here")
+        if re.search(r"(^|/)(merge|merges|git/refs|git/tags)(/|$)", path):
+            refuse("gh api may not merge or write refs here")
         if writes and re.search(r"(^|/)(actions|dispatches|rulesets|hooks|collaborators|keys|protection|"
                                 r"environments|invitations|transfer|secrets|variables)(/|$)", path):
             refuse("gh api may not change repository settings here")
@@ -324,46 +345,48 @@ def check_gh(args):
             drafts = [v for k, v in fields if k == "draft"]
             if has_input or not drafts or any(v != "true" for v in drafts):
                 refuse("gh api writes releases only as drafts here")
-    # gh api --jq runs a jq program too (its -f is a field, not a program file).
-    progs = [args[i + 1] for i, a in enumerate(args[:-1]) if a in ("--jq", "-q")]
-    progs += [a[len("--jq=") :] for a in args if a.startswith("--jq=")]
-    check_jq(progs)
+    check_jq(progs)  # gh api --jq runs a jq program too
 
 
-GH_FIELD_FLAGS = ("-f", "-F", "--field", "--raw-field")
-GH_VALUE_FLAGS = ("-H", "--header", "-q", "--jq", "-t", "--template", "--cache", "-p", "--preview", "--hostname")
+GH_FIELD = ("-f", "-F", "--field", "--raw-field")
+GH_VALUE = ("-X", "--method", "-H", "--header", "-q", "--jq", "--input", "--cache", "-p", "--preview")
+GH_BOOL = ("--paginate", "--slurp", "-i", "--include", "--silent", "--verbose")
 
 
 def gh_parts(args):
-    """gh api's endpoints, (key, value) fields, method (upper case, or None) and whether --input is given."""
-    endpoints, fields, method, has_input, i = [], [], None, False, 0
+    """gh api's endpoints, (key, value) fields, method, whether --input is given, and --jq programs.
+
+    Only the exact spellings listed are taken (a long value flag also as --name=value); any
+    other option, such as a short cluster or an attached short value, is refused.
+    """
+    endpoints, fields, method, has_input, progs, i = [], [], None, False, [], 0
     while i < len(args):
         a = args[i]
-        name, eq, val = a.partition("=")
-        if a in GH_FIELD_FLAGS or (name in ("--field", "--raw-field") and eq):
-            kv = val if eq and name.startswith("--") else (args[i + 1] if i + 1 < len(args) else "")
-            fields.append(tuple(kv.partition("=")[::2]))
-            i += 1 if eq and name.startswith("--") else 2
+        if a in GH_BOOL:
+            i += 1
             continue
-        if re.match(r"-[fF].", a):
-            fields.append(tuple(a[2:].partition("=")[::2]))
-        elif a in ("-X", "--method"):
-            method = (args[i + 1] if i + 1 < len(args) else "").upper()
-            i += 2
-            continue
-        elif name == "--method" or a.startswith("-X"):
-            method = (val if name == "--method" else a[2:]).upper()
-        elif name.startswith("--inp"):
-            has_input = True
-            i += 1 if eq else 2
-            continue
-        elif a in GH_VALUE_FLAGS:
-            i += 2
-            continue
-        elif not a.startswith("-"):
+        if not a.startswith("-"):
             endpoints.append(a)
-        i += 1
-    return endpoints, fields, method, has_input
+            i += 1
+            continue
+        name, eq, val = a.partition("=")
+        if eq and name.startswith("--") and (name in GH_FIELD or name in GH_VALUE):
+            flag, i = name, i + 1
+        elif a in GH_FIELD or a in GH_VALUE:
+            if i + 1 >= len(args):
+                refuse(f"{a} needs a value")
+            flag, val, i = a, args[i + 1], i + 2
+        else:
+            refuse(f"gh api option {a} isn't allowed here")
+        if flag in GH_FIELD:
+            fields.append(tuple(val.partition("=")[::2]))
+        elif flag in ("-X", "--method"):
+            method = val.upper()
+        elif flag in ("-q", "--jq"):
+            progs.append(val)
+        elif flag == "--input":
+            has_input = True
+    return endpoints, fields, method, has_input, progs
 
 
 def check_mkdir(args):
@@ -400,6 +423,19 @@ def check(command):
         CHECKS[seg[0]](seg[1:])
 
 
+def check_pattern(pattern):
+    """A Grep or Glob file pattern: relative ones stay out of sensitive names, absolute ones are checked as paths."""
+    if pattern.startswith("~") or ".." in pattern.split("/"):
+        refuse("search patterns stay inside the work folder here")
+    if pattern.startswith("/"):
+        fixed = re.split(r"/[^/]*[*?\[{]", pattern, maxsplit=1)[0] or "/"
+        if system_path(fixed) or holds_sensitive(os.path.normpath(fixed)) or holds_sensitive(os.path.realpath(fixed)):
+            refuse("search patterns stay inside the work folder here")
+        pattern = pattern[len(fixed):]
+    if PATTERN_SEGMENTS.search(pattern):
+        refuse("search patterns stay inside the work folder here")
+
+
 def main():
     global CWD
     event = json.load(sys.stdin)
@@ -417,9 +453,8 @@ def main():
                 if holds_sensitive(p) or holds_sensitive(os.path.realpath(p)):
                     refuse("searches start inside the work folder here")
             pattern = given.get("glob") or (given.get("pattern") if tool == "Glob" else "")
-            if pattern and (pattern.startswith(("/", "~")) or ".." in pattern.split("/")
-                            or re.search(r"\.git/config|\.gitconfig|\.git-credentials|_temp|\.ssh|(^|/)\.config(/|$)", pattern)):
-                refuse("search patterns stay inside the work folder here")
+            if pattern:
+                check_pattern(pattern)
     except Refused as e:
         print(f"ci-bash-guard: {e}", file=sys.stderr)
         return 2
