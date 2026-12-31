@@ -21,7 +21,7 @@ import sys
 WORK = "/tmp/depreview/"
 CURL_HOSTS = ("api.osv.dev", "pypi.org", "files.pythonhosted.org", "crates.io", "static.crates.io")
 COMMANDS = ("git", "gh", "jq", "npm", "mkdir", "tar", "unzip", "diff", "curl")
-OPERATORS = ("&&", "||", "2>", ">&", "|", ";", "&", ">", "<", "(", ")")
+OPERATORS = ("&&", "||", "2>", "|", ";", "&", ">", "<", "(", ")")
 CWD = "/"
 
 
@@ -101,21 +101,31 @@ def segments(tokens):
             seg = []
         elif t[1] in ("2>", ">") and nxt == ("word", "/dev/null"):
             i += 1  # throwing output away is fine
-        elif t[1] == ">&" and nxt in (("word", "1"), ("word", "2")) and seg[-1:] == ["2"]:
-            seg.pop()  # 2>&1 arrives as the word 2, then >&, then 1
-            i += 1
         else:
             refuse(f"shell operator {t[1]} isn't allowed here")
         i += 1
     yield seg
 
 
+def sensitive(p):
+    """A path, already absolute, that holds the runner's secrets or the system's."""
+    return bool(
+        re.match(r"/(proc|sys)(/|$)", p)
+        or (p.startswith("/dev/") and p != "/dev/null")
+        or re.search(r"(^|/)\.git/config$|(^|/)\.gitconfig$|(^|/)\.git-credentials$", p)
+        or re.match(r"/home/runner/(work/_temp|\.config|\.ssh)(/|$)", p)
+    )
+
+
 def system_path(value):
+    """True when any path in a word reaches a sensitive path, also through a symlink."""
     for part in [value] + value.split("=")[1:] + value.split(":")[1:]:
-        if part.startswith("/") or part.startswith(".."):
-            p = os.path.normpath(os.path.join(CWD, part))
-            if re.match(r"/(proc|sys)(/|$)", p) or (p.startswith("/dev/") and p != "/dev/null"):
-                return True
+        part = part.lstrip("@")  # gh api -F field=@file
+        if not part:
+            continue
+        p = os.path.normpath(os.path.join(CWD, part))
+        if sensitive(p) or (os.path.lexists(p) and sensitive(os.path.realpath(p))):
+            return True
     return False
 
 
@@ -145,6 +155,17 @@ def check_git(args):
         # git takes any unambiguous start of a long option, so --upload-pa counts.
         if name.startswith("--") and len(name) >= 4 and any(b.startswith(name) for b in GIT_BANNED):
             refuse(f"git option {name} isn't allowed here")
+    if args[:1] in (["fetch"], ["push"]):
+        for a in args[1:]:
+            if "://" in a or "::" in a or a.startswith(("/", ".", "~")) or re.match(r"[\w.-]+@[\w.-]+:", a):
+                refuse("git fetch and push only talk to origin here")
+    if args[:1] == ["commit"]:
+        for i, a in enumerate(args):
+            for flag in ("-F", "--file", "--template", "-t"):
+                if a == flag or a.startswith(flag + "="):
+                    val = a[len(flag) + 1 :] if "=" in a else (args[i + 1] if i + 1 < len(args) else "")
+                    if not os.path.realpath(os.path.join(CWD, val)).startswith(os.path.realpath(CWD) + "/"):
+                        refuse("git commit reads message files only from the repo")
 
 
 def check_extract(args, tool, dest_flags, allowed):
@@ -227,15 +248,32 @@ JQ_ENV = re.compile(r"\benv\b|\$ENV\b|\binput_filename\b|\$__prog|\$__loc__|\bge
 
 def check_jq(args):
     for a in args:
-        if JQ_ENV.search(a):
-            refuse("jq programs may not read the environment here")
+        if JQ_ENV.search(a) or re.search(r"\b(import|include)\b", a):
+            refuse("jq programs may not read the environment or load modules here")
+        if a in ("-f", "--from-file", "-L") or a.startswith(("--from-file=", "-L")):
+            refuse("jq programs come only from the command line here")
 
 
 def check_gh(args):
-    for a in args:
-        if a.split("=", 1)[0] == "--hostname":
-            refuse("gh --hostname isn't allowed here")
-    check_jq(args)  # gh api --jq runs a jq program too
+    words = " ".join(args)
+    for i, a in enumerate(args):
+        if a.split("=", 1)[0] == "--hostname" or "://" in a:
+            refuse("gh api talks only to GitHub's API here")
+        if a in ("-X", "--method") and i + 1 < len(args) and args[i + 1].upper() in ("PUT", "DELETE"):
+            refuse("gh api PUT and DELETE aren't allowed here")
+        if a.upper() in ("--METHOD=PUT", "--METHOD=DELETE", "-XPUT", "-XDELETE"):
+            refuse("gh api PUT and DELETE aren't allowed here")
+        if re.search(r"(^|/)(merge|merges|git/refs|git/tags)(/|$|\?)", a.split("?")[0]) and not a.startswith("-"):
+            refuse("gh api may not merge or write refs here")
+    # Creating a release (any field makes it a POST) only as a draft, which makes no tag.
+    # Changing one (PATCH) must keep it a draft too: publishing it would make the tag.
+    if re.search(r"(^|\s)\S*/releases(/\d+)?(\s|$)", words) and re.search(r"(^|\s)-[fF](\s|$)|--(raw-)?field|--input", words):
+        if not re.search(r"(^|\s)draft=true(\s|$)", words) or "--input" in words:
+            refuse("gh api writes releases only as drafts here")
+    # gh api --jq runs a jq program too (its -f is a field, not a program file).
+    progs = [args[i + 1] for i, a in enumerate(args[:-1]) if a in ("--jq", "-q")]
+    progs += [a[len("--jq=") :] for a in args if a.startswith("--jq=")]
+    check_jq(progs)
 
 
 def check_mkdir(args):
@@ -246,8 +284,10 @@ def check_mkdir(args):
 
 def check_diff(args):
     for a in args:
-        if a.startswith("-") and not re.fullmatch(r"-[rquNa]+|--brief", a):
+        if a.startswith("-") and not re.fullmatch(r"-[rquNa]+|--brief|--no-dereference", a):
             refuse(f"diff option {a} isn't allowed here")
+    if any(re.fullmatch(r"-[quNa]*r[quNa]*", a) for a in args) and "--no-dereference" not in args:
+        refuse("diff -r needs --no-dereference here, so links in a package aren't followed")
 
 
 CHECKS = {
@@ -273,11 +313,15 @@ def check(command):
 def main():
     global CWD
     event = json.load(sys.stdin)
-    if event.get("tool_name") != "Bash":
-        return 0
     CWD = event.get("cwd") or "/"
+    tool, given = event.get("tool_name"), event.get("tool_input", {})
     try:
-        check(event.get("tool_input", {}).get("command", ""))
+        if tool == "Bash":
+            check(given.get("command", ""))
+        elif tool in ("Read", "Grep", "Glob"):
+            for key in ("file_path", "path"):
+                if given.get(key) and system_path(given[key]):
+                    refuse("system paths aren't readable here")
     except Refused as e:
         print(f"ci-bash-guard: {e}", file=sys.stderr)
         return 2
