@@ -74,7 +74,7 @@ first commit, if the repo is empty).
    if the repo has no dependencies at all. With them goes
    `.claude/hooks/ci-bash-guard.py` from `templates/ci-bash-guard.py`: the review,
    Dependabot and release workflows load it as a hook, and refuse every Bash, Read,
-   Grep and Glob call until it is on the default branch, so add it in the same PR as
+   Grep, Glob, Edit and Write call until it is on the default branch, so add it in the same PR as
    the workflows.
 8. **Performance**, web apps only: `.github/workflows/perf.yml` from
    `templates/perf.yml` and `.github/scripts/perf.mjs` from `templates/perf.mjs`.

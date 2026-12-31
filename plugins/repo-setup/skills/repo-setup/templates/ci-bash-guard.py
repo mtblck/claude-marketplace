@@ -12,18 +12,21 @@ words, single and double quotes, | || && ; and newlines, and 2>/dev/null. Anythi
 bash would expand or treat specially (variables, substitutions, globs, braces with a
 comma or .., ~, backslashes, comments, redirections) is refused rather than guessed at.
 
-What it refuses, beyond each command's own option list:
-- reading the runner's secrets or the system's: /proc, /sys, /dev, the runner's temp
-  folder (except its perf/ folder, which the review reads), ~/.config, ~/.ssh and git
-  config or credential files, also through symlinks; Grep and Glob roots or patterns
-  that would walk into them or into .git;
-- git fetch and push to anything but origin, and commit message files from outside the repo;
-- gh subcommands other than api, gh api graphql, PUT and DELETE, merges, ref writes,
-  writes to repository settings, and release writes that aren't drafts;
-- jq programs that read the environment, files or modules.
+What it allows, beyond each command's own option list:
+- reading only inside the repo, /tmp, the runner temp folder's perf/ (the review's perf
+  summary) and the installed plugins, never /proc, /sys, /dev (but /dev/null), git config
+  or credential files, also through symlinks; Grep and Glob roots and patterns that would
+  walk into .git, the runner temp folder, ~/.config, ~/.ssh, /proc, /sys or /dev are refused;
+- Edit and Write only in the repo (outside .git) or /tmp;
+- git fetch and push only to origin, commit message files only from the repo, and no
+  --no-index, --filters or --textconv;
+- gh api only, never graphql, PUT or DELETE; its writes only to comments, the release pull
+  request (title and body when changing one) and draft releases;
+- jq programs that don't read the environment, files or modules.
 Options are taken only in the spellings listed for each command; anything else is refused.
 """
 
+import fnmatch
 import json
 import os
 import re
@@ -120,7 +123,7 @@ def segments(tokens):
 
 ROOTS = ("/proc", "/sys", "/dev", "/home/runner/work/_temp", "/home/runner/.config", "/home/runner/.ssh")
 ALLOWED = ("/dev/null", "/home/runner/work/_temp/perf")  # the review workflow's perf summary
-NAMES = (".git/config", ".gitconfig", ".git-credentials")
+NAMES = re.compile(r"(^|/)(\.git/(modules/.+/)?config|\.gitconfig|\.git-credentials)$")
 PATTERN_SEGMENTS = re.compile(r"(^|/)(_temp|\.ssh|\.config|\.git|\.gitconfig|\.git-credentials)(/|$)")
 
 
@@ -132,7 +135,18 @@ def sensitive(p):
     """A path, already absolute, that holds the runner's secrets or the system's."""
     if any(within(p, a) for a in ALLOWED):
         return False
-    return any(within(p, r) for r in ROOTS) or any(p == n or p.endswith("/" + n) for n in NAMES)
+    return any(within(p, r) for r in ROOTS) or bool(NAMES.search(p))
+
+
+def readable_roots():
+    """Where tools may reach at all: the repo, /tmp, the perf summary and the installed plugins."""
+    return (os.path.realpath(CWD), "/tmp", ALLOWED[1], "/dev/null",
+            "/home/runner/.claude/plugins", os.path.realpath(os.path.expanduser("~/.claude/plugins")))
+
+
+def outside(p):
+    """A path, already absolute, that is not under any readable root or is sensitive."""
+    return sensitive(p) or not any(within(p, r) for r in readable_roots())
 
 
 def holds_sensitive(p):
@@ -142,13 +156,21 @@ def holds_sensitive(p):
 
 
 def system_path(value):
-    """True when any path in a word reaches a sensitive path, also through a symlink."""
+    """True when a path in a word (also after = or : or @) leaves the readable roots, also through a symlink."""
+    if "://" in value:
+        return False  # a URL: each command's own check decides where it may go
     for part in [value] + value.split("=")[1:] + value.split(":")[1:]:
         part = part.lstrip("@")  # gh api -F field=@file
         if not part:
             continue
         p = os.path.normpath(os.path.join(CWD, part))
-        if sensitive(p) or (os.path.lexists(p) and sensitive(os.path.realpath(p))):
+        if sensitive(p):
+            return True
+        if os.path.lexists(p):
+            p = os.path.realpath(p)
+        elif not (part.startswith(("/", "~")) or ".." in part.split("/")):
+            continue  # a word that names no file here, such as a ref or a jq program
+        if outside(p):
             return True
     return False
 
@@ -167,7 +189,8 @@ def flag_value(args, i, flag):
 
 
 GIT_BANNED = ("--upload-pack", "--receive-pack", "--exec", "--output", "--config", "--config-env",
-              "--ext-diff", "--open-files-in-pager", "--git-dir", "--work-tree", "--exec-path")
+              "--ext-diff", "--open-files-in-pager", "--git-dir", "--work-tree", "--exec-path",
+              "--no-index", "--filters", "--textconv")
 
 
 def check_git(args):
@@ -177,6 +200,8 @@ def check_git(args):
     for a in args:
         name = a.split("=", 1)[0]
         # git takes any unambiguous start of a long option, so --upload-pa counts.
+        if args[:1] == ["rev-parse"] and a == "--git-dir":
+            continue  # only prints where .git is
         if name.startswith("--") and len(name) >= 4 and any(b.startswith(name) for b in GIT_BANNED):
             refuse(f"git option {name} isn't allowed here")
     if args[:1] in (["fetch"], ["push"]):
@@ -264,6 +289,8 @@ def check_curl(args):
             val, i = flag_value(args, i, a)
             if val.startswith("@"):
                 refuse("curl may not send a file")
+            if a in ("-H", "--header") and val.strip().lower().startswith("host:"):
+                refuse("curl may not set the Host header here")
             continue
         if a.startswith("-"):
             if not re.fullmatch(r"-[sSfL]+", a):
@@ -308,7 +335,7 @@ def check_npm(args):
         i += 1
 
 
-JQ_ENV = re.compile(r"\benv\b|\$ENV\b|\binput_filename\b|\$__prog|\$__loc__|\bget_search_list\b")
+JQ_ENV = re.compile(r"(?<![.\w$])env\b|\$ENV\b|\binput_filename\b|\$__prog|\$__loc__|\bget_search_list\b")
 
 
 def check_jq(args):
@@ -328,24 +355,39 @@ def check_gh(args):
         refuse("gh api PUT and DELETE aren't allowed here")
     writes = method in ("POST", "PATCH") or ((fields or has_input) and method != "GET")
     for e in endpoints:
-        path = e.split("?", 1)[0]
+        path, _, query = e.partition("?")
         segments = [p for p in path.split("/") if p]
-        if "://" in e or "%" in path or any(p in (".", "..") for p in segments):
+        if "://" in e or not re.fullmatch(r"[A-Za-z0-9_.{}/,:@+-]*", path) or not re.fullmatch(r"[A-Za-z0-9_.~{}/,:@+=&%*-]*", query) \
+                or any(p in (".", "..") for p in segments):
             refuse("gh api endpoints are plain paths here")
         path = "/".join(segments).lower()
         if path == "graphql":
             refuse("gh api graphql isn't allowed here")
-        if re.search(r"(^|/)(merge|merges|git/refs|git/tags)(/|$)", path):
-            refuse("gh api may not merge or write refs here")
-        if writes and re.search(r"(^|/)(actions|dispatches|rulesets|hooks|collaborators|keys|protection|"
-                                r"environments|invitations|transfer|secrets|variables)(/|$)", path):
-            refuse("gh api may not change repository settings here")
-        # Creating a release only as a draft, which makes no tag; changing one must keep it a draft.
-        if writes and re.search(r"(^|/)releases(/\d+)?$", path):
-            drafts = [v for k, v in fields if k == "draft"]
-            if has_input or not drafts or any(v != "true" for v in drafts):
-                refuse("gh api writes releases only as drafts here")
+        if writes:
+            check_gh_write(path, fields, has_input)
     check_jq(progs)  # gh api --jq runs a jq program too
+
+
+GH_WRITES = (  # (endpoint under repos/<owner>/<repo>/, field names allowed or None for any)
+    (r"issues/\d+/comments", None), (r"issues/comments/\d+", None),
+    (r"pulls", None), (r"pulls/\d+", ("title", "body")),
+    (r"releases", None), (r"releases/\d+", None), (r"releases/generate-notes", None),
+)
+
+
+def check_gh_write(path, fields, has_input):
+    """gh api writes only comments, the release PR and draft releases."""
+    m = re.fullmatch(r"repos/[^/]+/[^/]+/(.+)", path)
+    rule = m and next((r for r in GH_WRITES if re.fullmatch(r[0], m.group(1))), None)
+    if not rule:
+        refuse("gh api writes only comments, pull requests and draft releases here")
+    if rule[1] and any(k not in rule[1] for k, _ in fields):
+        refuse(f"gh api may change only {', '.join(rule[1])} there")
+    # A release only as a draft, which makes no tag; changing one must keep it a draft.
+    if re.fullmatch(r"releases(/\d+)?", m.group(1)):
+        drafts = [v for k, v in fields if k == "draft"]
+        if has_input or not drafts or any(v != "true" for v in drafts):
+            refuse("gh api writes releases only as drafts here")
 
 
 GH_FIELD = ("-f", "-F", "--field", "--raw-field")
@@ -399,6 +441,9 @@ def check_diff(args):
     for a in args:
         if a.startswith("-") and not re.fullmatch(r"-[rquNa]+|--brief|--no-dereference", a):
             refuse(f"diff option {a} isn't allowed here")
+    for a in args:
+        if not a.startswith("-") and a != "/dev/null" and not under_work(os.path.realpath(a)):
+            refuse(f"diff compares only files under {WORK}")
     if any(re.fullmatch(r"-[quNa]*r[quNa]*", a) for a in args) and "--no-dereference" not in args:
         refuse("diff -r needs --no-dereference here, so links in a package aren't followed")
 
@@ -417,23 +462,39 @@ def check(command):
             continue
         if seg[0] not in COMMANDS:
             refuse(f"{seg[0]} isn't a command this guard knows")
+        skip = gh_parts(seg[2:])[0] if seg[:2] == ["gh", "api"] else []
         for a in seg[1:]:
-            if system_path(a):
-                refuse("system paths aren't readable here")
+            if a not in skip and system_path(a):
+                refuse("that path is outside the folders this job may read")
         CHECKS[seg[0]](seg[1:])
 
 
+GLOB_NAMES = ("_temp", ".ssh", ".config", ".git", ".gitconfig", ".git-credentials", "proc", "sys", "dev")
+
+
+def braces(pattern):
+    """The patterns a {a,b} glob stands for (one level, which is what file globs use)."""
+    m = re.search(r"\{([^{}]*)\}", pattern)
+    if not m:
+        return [pattern]
+    return [x for alt in m.group(1).split(",") for x in braces(pattern[: m.start()] + alt + pattern[m.end() :])]
+
+
 def check_pattern(pattern):
-    """A Grep or Glob file pattern: relative ones stay out of sensitive names, absolute ones are checked as paths."""
-    if pattern.startswith("~") or ".." in pattern.split("/"):
+    """A Grep or Glob file pattern names nothing sensitive, and an absolute one stays in the readable roots."""
+    if pattern.startswith("~") or "\\" in pattern or re.search(r"[@!+*?]\(", pattern):
         refuse("search patterns stay inside the work folder here")
-    if pattern.startswith("/"):
-        fixed = re.split(r"/[^/]*[*?\[{]", pattern, maxsplit=1)[0] or "/"
-        if system_path(fixed) or holds_sensitive(os.path.normpath(fixed)) or holds_sensitive(os.path.realpath(fixed)):
+    for one in braces(pattern):
+        if ".." in one.split("/"):
             refuse("search patterns stay inside the work folder here")
-        pattern = pattern[len(fixed):]
-    if PATTERN_SEGMENTS.search(pattern):
-        refuse("search patterns stay inside the work folder here")
+        if one.startswith("/"):
+            fixed = re.split(r"/[^/]*[*?\[{]", one, maxsplit=1)[0] or "/"
+            if system_path(fixed) or holds_sensitive(os.path.realpath(fixed)):
+                refuse("search patterns stay inside the work folder here")
+            one = one[len(fixed) :]
+        for seg in one.split("/"):
+            if seg.strip("*") and any(fnmatch.fnmatchcase(n, seg) for n in GLOB_NAMES):
+                refuse("search patterns stay inside the work folder here")
 
 
 def main():
@@ -444,6 +505,11 @@ def main():
     try:
         if tool == "Bash":
             check(given.get("command", ""))
+        elif tool in ("Edit", "Write"):
+            p = os.path.realpath(os.path.join(CWD, given.get("file_path", "")))
+            if sensitive(p) or not (within(p, os.path.realpath(CWD)) or within(p, "/tmp")) \
+                    or re.search(r"(^|/)\.git(/|$)", p):
+                refuse("files are written only in the repo or /tmp here")
         elif tool in ("Read", "Grep", "Glob"):
             for key in ("file_path", "path"):
                 if given.get(key) and system_path(given[key]):

@@ -177,3 +177,49 @@
 {"want": 2, "tool": "Grep", "cwd": "/home/runner/work/r/r", "input": {"pattern": "x", "path": ".git"}}
 {"want": 2, "tool": "Grep", "cwd": "/home/runner/work/r/r", "input": {"pattern": "x", "glob": ".git/**"}}
 {"want": 0, "tool": "Grep", "cwd": "/home/runner/work/r/r", "input": {"pattern": "x", "path": ".github"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api 'repos/o/r/git/refs#a' -f ref=refs/tags/v9 -f sha=abc"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api 'graphql#' -f query=x"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api 'repos/o/r/releases#' -f tag_name=v1"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api 'repos/o/r/hooks#' -f url=x"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "diff -rN --no-dereference /home/runner/work /tmp/depreview/e"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git diff --no-index /home/runner/work /tmp/depreview/e"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git diff --no-index -- /home/runner /dev/null"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git diff /home/runner/work /tmp/x"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api repos/o/r/pulls/1/reviews -f event=APPROVE"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api repos/o/r/statuses/abc -f state=success"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api repos/o/r/check-runs -f name=x"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api repos/o/r/deployments -f ref=main"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api -X PATCH repos/o/r -f default_branch=x"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api repos/o/r/merge-upstream -f branch=main"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api -X PATCH repos/o/r/pulls/3 -f base=x"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "jq --rawfile a /home/runner/runners/2.0/.credentials -n '$a'"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git blame --contents /home/runner/.claude.json x"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "curl -sSf https://crates.io/api/v1/crates/a -H 'Host: other.example'"}}
+{"want": 2, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git cat-file --filters HEAD:a"}}
+{"want": 0, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api repos/o/r/git/refs/heads/main"}}
+{"want": 0, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "git rev-parse --git-dir"}}
+{"want": 0, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api repos/o/r --jq '.env'"}}
+{"want": 0, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api -X PATCH repos/o/r/pulls/3 -f title=x -F body=@/tmp/n.md"}}
+{"want": 0, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api repos/o/r/pulls -f title=x -f head=claude/release-draft -f base=main -F body=@.release-notes.md"}}
+{"want": 0, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api repos/o/r/releases/generate-notes -f tag_name=v1"}}
+{"want": 0, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api repos/o/r/issues/1/comments -F body=@/tmp/x.md"}}
+{"want": 0, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api \"repos/o/r/pulls?state=closed&base=main&per_page=100\""}}
+{"want": 0, "tool": "Bash", "cwd": "/home/runner/work/r/r", "input": {"command": "gh api /repos/o/r/pulls/1"}}
+{"want": 2, "tool": "Grep", "cwd": "/home/runner/work/r/r", "input": {"pattern": "x", "glob": "\\.git/config"}}
+{"want": 2, "tool": "Grep", "cwd": "/home/runner/work/r/r", "input": {"pattern": "x", "glob": ".gi[t]/config"}}
+{"want": 2, "tool": "Grep", "cwd": "/home/runner/work/r/r", "input": {"pattern": "x", "glob": ".g?t/*"}}
+{"want": 2, "tool": "Grep", "cwd": "/home/runner/work/r/r", "input": {"pattern": "x", "glob": ".git{,}/config"}}
+{"want": 2, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "/home/runner/work/\\_temp/**"}}
+{"want": 2, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "/home/runner/work/@(_temp)/**"}}
+{"want": 2, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "/tmp/depreview/new/r*/proc/**"}}
+{"want": 2, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "**/proc/self/environ"}}
+{"want": 2, "tool": "Read", "cwd": "/home/runner/work/r/r", "input": {"file_path": "/home/runner/runners/2.0/.credentials"}}
+{"want": 2, "tool": "Read", "cwd": "/home/runner/work/r/r", "input": {"file_path": "/home/runner/.claude.json"}}
+{"want": 2, "tool": "Read", "cwd": "/home/runner/work/r/r", "input": {"file_path": ".git/modules/s/config"}}
+{"want": 2, "tool": "Write", "cwd": "/home/runner/work/r/r", "input": {"file_path": "/home/runner/work/_temp/_runner_file_commands/set_env_x", "content": "x"}}
+{"want": 2, "tool": "Edit", "cwd": "/home/runner/work/r/r", "input": {"file_path": ".git/hooks/pre-commit", "old_string": "a", "new_string": "b"}}
+{"want": 0, "tool": "Write", "cwd": "/home/runner/work/r/r", "input": {"file_path": ".release-notes.md", "content": "x"}}
+{"want": 0, "tool": "Edit", "cwd": "/home/runner/work/r/r", "input": {"file_path": "/tmp/depreview/comment.md", "old_string": "a", "new_string": "b"}}
+{"want": 0, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "src/**/*.{ts,tsx}"}}
+{"want": 0, "tool": "Glob", "cwd": "/home/runner/work/r/r", "input": {"pattern": "**/*"}}
+{"want": 0, "tool": "Read", "cwd": "/home/runner/work/r/r", "input": {"file_path": "/home/runner/.claude/plugins/cache/proofmark/skills/review/areas.md"}}

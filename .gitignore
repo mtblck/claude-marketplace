@@ -1,1 +1,2 @@
 plugins/*/skills/*/examples/*/dist/
+__pycache__/
