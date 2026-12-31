@@ -87,6 +87,9 @@ more than 2 days. `requested_reviewers` that never answered count as awaiting re
     public repos also guard the issue/PR author.
   - `claude-dependabot.yml`: the `dependabot[bot]`-only guard (PR author and actor).
   - `dependabot.yml`: a `cooldown` block.
+  - `claude-review.yml`, `claude-dependabot.yml` and `claude-release.yml`: the `settings`
+    line that loads `.claude/hooks/ci-bash-guard.py` as a PreToolUse hook, and that file
+    itself, the same as the template's copy (they refuse every tool without it).
 - Still on Proofmark's old name: `.claude/settings.json`, `claude-review.yml` or
   `claude.yml` loads `pr-review@mtblck`, which the marketplace no longer has, so its
   reviews fail. One line per repo, naming the files.
