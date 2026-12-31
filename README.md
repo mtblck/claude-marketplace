@@ -121,6 +121,12 @@ Full workflows to copy into a repo's `.github/workflows/`:
   `.github/scripts/perf.mjs`), web apps only: builds base and head, compares
   gzipped bundle sizes and runs Lighthouse CI on a local production server, then
   writes the job summary and the `perf` artifact. Reports, never fails a PR.
+- [`ci-bash-guard.py`](plugins/repo-setup/skills/repo-setup/templates/ci-bash-guard.py)
+  (as `.claude/hooks/ci-bash-guard.py`): a hook the review, Dependabot review and
+  release-draft workflows load, which checks every Bash, Read, Grep, Glob, Edit and Write call
+  Claude makes there (what it refuses is listed at the top of the file; its cases are
+  in `tests/`). Those workflows refuse all of these tools until it is on the default
+  branch, so land it with the workflows or before them.
 - [`claude-dependabot.yml`](plugins/repo-setup/skills/repo-setup/templates/claude-dependabot.yml):
   reviews every Dependabot PR with `/proofmark:dependabot` on a read-only token, then a
   second job without Claude posts (then updates) one verdict comment. Never merges or installs anything. Needs the token as a

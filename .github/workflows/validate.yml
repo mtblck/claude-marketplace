@@ -20,6 +20,8 @@ jobs:
           node-version: 22
       - run: npm install -g @anthropic-ai/claude-code
       - run: claude plugin validate .
+      - name: Test the CI tool guard
+        run: python3 -m unittest discover tests
       - name: Validate each local plugin
         run: |
           for d in plugins/*/; do claude plugin validate "$d"; done

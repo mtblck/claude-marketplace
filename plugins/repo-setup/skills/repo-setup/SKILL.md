@@ -71,7 +71,11 @@ first commit, if the repo is empty).
    `claude.yml` (`@claude` on demand). All load
    their skills from the marketplace, so a PR can't change its own review and
    there is no per-repo copy to keep in step. Skip `claude-dependabot.yml` only
-   if the repo has no dependencies at all.
+   if the repo has no dependencies at all. With them goes
+   `.claude/hooks/ci-bash-guard.py` from `templates/ci-bash-guard.py`: the review,
+   Dependabot and release workflows load it as a hook, and refuse every Bash, Read,
+   Grep, Glob, Edit and Write call until it is on the default branch, so add it in the same PR as
+   the workflows.
 8. **Performance**, web apps only: `.github/workflows/perf.yml` from
    `templates/perf.yml` and `.github/scripts/perf.mjs` from `templates/perf.mjs`.
    On each PR it builds base and head, compares gzipped bundle sizes and runs
