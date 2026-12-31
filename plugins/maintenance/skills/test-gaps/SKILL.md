@@ -71,5 +71,5 @@ On a branch, in one PR:
   crosses a process or network boundary.
 - Run the suite and the coverage script; show each new test failing against broken code
   once (say how you broke it) and passing on the real code.
-- PR body: what each test protects and the coverage before and after. Let CI and the
-  Claude review run; Matt merges.
+- PR body: what each test protects and the coverage before and after. Run
+  `/proofmark:review` and let CI run; Matt merges.

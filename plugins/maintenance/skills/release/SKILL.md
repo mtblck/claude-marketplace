@@ -67,7 +67,7 @@ that will change. Wait for his go.
 
 1. On a branch, update `CHANGELOG.md` (create it from the `repo-setup` template if
    missing: move Unreleased lines under `## <version or date>`, leave an empty
-   Unreleased) and any version files. Open a PR and let CI and the Claude review run;
+   Unreleased) and any version files. Open a PR, run `/proofmark:review` on it and let CI run;
    Matt merges.
 2. After the merge, tag the merge commit and publish:
    `gh api repos/<o>/<r>/releases -f tag_name=<tag> -f target_commitish=<sha> -f name=<tag> -F body=@<notes file>`

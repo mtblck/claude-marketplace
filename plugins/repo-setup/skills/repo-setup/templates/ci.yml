@@ -48,7 +48,7 @@ jobs:
           fi
       - run: npm run build --if-present
       # Report only: whole-repo and changed-line coverage in the job summary, plus
-      # coverage/diff-coverage.json for the Claude review. Fails only below the
+      # coverage/diff-coverage.json for the Proofmark review. Fails only below the
       # COVERAGE_MIN / DIFF_COVERAGE_MIN repository variables, when a repo sets them.
       - name: Coverage report
         if: ${{ !cancelled() && hashFiles('coverage/lcov.info') != '' }}

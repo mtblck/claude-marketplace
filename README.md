@@ -94,7 +94,9 @@ the session needs no extra repository access.
 [`anthropics/claude-code-action`](https://github.com/anthropics/claude-code-action)
 takes `plugin_marketplaces` (git URLs or local paths, newline-separated) and
 `plugins` (`name@marketplace`, newline-separated). This marketplace is public,
-so the workflows pass its git URL and need no token for it:
+so the workflows pass its git URL and need no token for it. PR reviews run
+locally with `/proofmark:review` before a PR is marked ready, not in Actions; a
+repo that wants one in CI can use a step like this:
 
 ```yaml
       - uses: anthropics/claude-code-action@v1
@@ -107,22 +109,13 @@ so the workflows pass its git URL and need no token for it:
 
 Full workflows to copy into a repo's `.github/workflows/`:
 
-- [`claude-review.yml`](plugins/repo-setup/skills/repo-setup/templates/claude-review.yml):
-  reviews a PR when it's opened as non-draft or marked ready (or by hand with a
-  PR number). Skips fork PRs, keeps the repo's `.claude/` from the default
-  branch so a PR can't change its own review settings, and skips with a notice
-  until the secret exists. When the repo's CI uploads a coverage report (the
-  [`ci.yml`](plugins/repo-setup/skills/repo-setup/templates/ci.yml) template with
-  `coverage-report.mjs`), it waits for that run and hands the report to the review,
-  which flags new code no test runs. If the repo has `perf.yml`, it does the same
-  with its bundle-size and Lighthouse numbers (waiting up to 15 minutes).
 - [`perf.yml`](plugins/repo-setup/skills/repo-setup/templates/perf.yml) and
   [`perf.mjs`](plugins/repo-setup/skills/repo-setup/templates/perf.mjs) (as
   `.github/scripts/perf.mjs`), web apps only: builds base and head, compares
   gzipped bundle sizes and runs Lighthouse CI on a local production server, then
   writes the job summary and the `perf` artifact. Reports, never fails a PR.
 - [`ci-bash-guard.py`](plugins/repo-setup/skills/repo-setup/templates/ci-bash-guard.py)
-  (as `.claude/hooks/ci-bash-guard.py`): a hook the review, Dependabot review and
+  (as `.claude/hooks/ci-bash-guard.py`): a hook the Dependabot review and
   release-draft workflows load, which checks every Bash, Read, Grep, Glob, Edit and Write call
   Claude makes there (what it refuses is listed at the top of the file; its cases are
   in `tests/`). Those workflows refuse all of these tools until it is on the default
