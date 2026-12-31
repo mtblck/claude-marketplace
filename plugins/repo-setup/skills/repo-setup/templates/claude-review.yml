@@ -135,7 +135,7 @@ jobs:
           prompt: "/proofmark:review --comment ${{ steps.coverage.outputs.arg }} --perf ${{ runner.temp }}/perf/summary.json ${{ github.repository }}/pull/${{ env.PR }}"
           # Checks every Bash command against .claude/hooks/ci-bash-guard.py (from the
           # default branch) before the allowed-tools rules do; a missing or failing guard refuses.
-          settings: '{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"python3","args":["-I","${CLAUDE_PROJECT_DIR}/.claude/hooks/ci-bash-guard.py"],"onFailure":"block"}]}]}}'
+          settings: '{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/ci-bash-guard.py\"","onFailure":"block"}]}]}}'
           claude_args: >-
             --add-dir ${{ runner.temp }}/perf
             --allowedTools "Read,Grep,Glob,Agent,Bash(gh api:*),Bash(git fetch:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git blame:*),Bash(git merge-base:*),Bash(git rev-parse:*),Bash(git cat-file:*),mcp__github_inline_comment__create_inline_comment"
