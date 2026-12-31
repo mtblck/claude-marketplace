@@ -77,6 +77,10 @@ jobs:
           prompt: "/maintenance:release --draft ${{ env.VERSION }}"
           # git push is limited to the one release branch; the skill never tags,
           # publishes a release or merges.
+          # Checks every Bash command against .claude/hooks/ci-bash-guard.py (from the
+          # default branch) before the allowed-tools rules do; a missing or failing guard refuses.
+          settings: '{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"python3","args":["-I","${CLAUDE_PROJECT_DIR}/.claude/hooks/ci-bash-guard.py"],"onFailure":"block"}]}]}}'
           claude_args: >-
             --allowedTools "Read,Edit,Write,Grep,Glob,Bash(gh api:*),Bash(jq:*),Bash(git fetch:*),Bash(git log:*),Bash(git diff:*),Bash(git show:*),Bash(git status:*),Bash(git tag --list:*),Bash(git describe:*),Bash(git rev-parse:*),Bash(git merge-base:*),Bash(git checkout -B claude/release-draft:*),Bash(git add:*),Bash(git commit:*),Bash(git push --force origin claude/release-draft)"
+            --disallowedTools "Read(//proc/**),Read(//sys/**),Edit(./.git/**),Edit(./.github/**),Edit(./.claude/**),Edit(~/**)"
           show_full_output: true

@@ -95,9 +95,14 @@ jobs:
           plugin_marketplaces: https://github.com/mtblck/claude-marketplace.git
           plugins: proofmark@mtblck
           prompt: "/proofmark:dependabot --out ${{ github.repository }}/pull/${{ env.PR }}"
+          # Checks every Bash command against .claude/hooks/ci-bash-guard.py (from the
+          # default branch) before the allowed-tools rules do; a missing or failing guard refuses.
+          settings: '{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"python3","args":["-I","${CLAUDE_PROJECT_DIR}/.claude/hooks/ci-bash-guard.py"],"onFailure":"block"}]}]}}'
           claude_args: >-
             --allowedTools "Read,Grep,Glob,Agent,Bash(gh api:*),Bash(git fetch:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git rev-parse:*),Bash(git cat-file:*),Bash(npm view:*),Bash(npm diff --ignore-scripts:*),Bash(npm pack --ignore-scripts --pack-destination /tmp/depreview/*),Bash(jq:*),Bash(mkdir -p /tmp/depreview/*),Bash(tar -xzf /tmp/depreview/*),Bash(unzip -q /tmp/depreview/*),Edit(//tmp/depreview/comment.md),Bash(diff -r:*),Bash(curl -sSf https://api.osv.dev/*),Bash(curl -sSf https://pypi.org/*),Bash(curl -sSfL https://files.pythonhosted.org/*),Bash(curl -sSf https://crates.io/*),Bash(curl -sSfL https://static.crates.io/*)"
-          show_full_output: true
+            --disallowedTools "Read(//proc/**),Read(//sys/**)"
+          # Private repos only: the full output can hold alert details a public log shouldn't.
+          show_full_output: ${{ github.event.repository.private }}
       # Only the comment leaves this job, never the unpacked packages.
       - id: comment
         if: env.HAS_TOKEN == 'true'
