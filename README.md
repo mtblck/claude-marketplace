@@ -94,7 +94,12 @@ the session needs no extra repository access.
 [`anthropics/claude-code-action`](https://github.com/anthropics/claude-code-action)
 takes `plugin_marketplaces` (git URLs or local paths, newline-separated) and
 `plugins` (`name@marketplace`, newline-separated). This marketplace is public,
-so the workflows pass its git URL and need no token for it. PR reviews run
+so the workflows need no token for it. They load it at a fixed commit, so the
+plugins in a repo's CI change only when someone bumps that commit: a step fetches
+this repository at the `SHA` it names into the runner's temp folder, and
+`plugin_marketplaces` points at that local copy (the action pins nothing for a git
+URL; it always takes the branch head). To update a repo's plugins, set `SHA` in
+each Claude workflow to a newer commit of this repository's `main`. PR reviews run
 locally with `/proofmark:review` before a PR is marked ready, not in Actions; a
 repo that wants one in CI can use a step like this:
 
