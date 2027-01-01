@@ -40,6 +40,7 @@ jobs:
       # The plugins come from mtblck/claude-marketplace at a fixed commit, so they change
       # only when SHA below is bumped to a newer one. The action pins nothing for a git
       # URL (it takes the branch head), so it loads this local copy instead.
+      # SHA must be a commit on mtblck/claude-marketplace main.
       - if: env.HAS_TOKEN == 'true'
         name: Plugins at a fixed commit
         env:
