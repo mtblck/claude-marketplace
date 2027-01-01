@@ -105,9 +105,9 @@
       "source": {
         "source": "github",
         "repo": "mtblck/groundwork",
-        "sha": "60465d9cc03069b1940378c8ee2a45718e203bad"
+        "sha": "6790e49105edad1074f99631aec57faf84b4319e"
       },
-      "description": "Skills for making a game: Meshy models from drawings, model checks, mesh cleanup, hair cards, hit feel, play checks, and timing a Godot game.",
+      "description": "Skills for making a game: Meshy models from drawings, model checks, mesh cleanup, hair cards, hit feel, play checks, dialogue, and timing a Godot game.",
       "category": "design"
     },
     {
