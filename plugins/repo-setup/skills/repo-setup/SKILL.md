@@ -68,7 +68,9 @@ first commit, if the repo is empty).
    `maintenance`, keeping one open issue listing docs drift; never edits docs) and
    `claude.yml` (`@claude` on demand). All load
    their skills from the marketplace, so a PR can't change its own review, and
-   there is no per-repo copy to keep in step. Skip `claude-dependabot.yml` only
+   there is no per-repo copy to keep in step. Each loads the marketplace at the
+   commit its `SHA` names (a step clones it to the runner's temp folder): set that to
+   the marketplace's current `main` commit when copying, and bump it to update. Skip `claude-dependabot.yml` only
    if the repo has no dependencies at all. With them goes
    `.claude/hooks/ci-bash-guard.py` from `templates/ci-bash-guard.py`: the
    Dependabot and release workflows load it as a hook, and refuse every Bash, Read,

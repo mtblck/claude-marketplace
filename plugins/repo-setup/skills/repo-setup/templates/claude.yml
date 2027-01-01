@@ -35,10 +35,21 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 1
+      # The plugins come from mtblck/claude-marketplace at a fixed commit, so they change
+      # only when SHA below is bumped to a newer one. The action pins nothing for a git
+      # URL (it takes the branch head), so it loads this local copy instead.
+      # SHA must be a commit on mtblck/claude-marketplace main.
+      - name: Plugins at a fixed commit
+        env:
+          SHA: cb266d894651d9fc2610cc24dad58148a940479d
+        run: |
+          git init -q "$RUNNER_TEMP/claude-marketplace"
+          git -C "$RUNNER_TEMP/claude-marketplace" fetch -q --depth 1 https://github.com/mtblck/claude-marketplace.git "$SHA"
+          git -C "$RUNNER_TEMP/claude-marketplace" checkout -q FETCH_HEAD
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          plugin_marketplaces: https://github.com/mtblck/claude-marketplace.git
+          plugin_marketplaces: ${{ runner.temp }}/claude-marketplace
           plugins: |
             proofmark@mtblck
             maintenance@mtblck
